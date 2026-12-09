@@ -247,6 +247,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 - [iKora128/stop-ai-slop-jp](https://github.com/iKora128/stop-ai-slop-jp)：全段落が同じ長さ・同じ着地になる均質化の観点が、文長CV の検出と重なることを確認した
 - ttaniguchi 氏の [Zenn 記事「AIが書く量を増やすより、AIスロップを減らしたい」](https://zenn.dev/ttaniguchi/articles/ai-prompting-next)：内容が正しくても読み手の判断に使いにくい成果物はスロップだという観点を、薄さの判定に取り入れた
 - inukai-masanori 氏の [Qiita 記事「AIを介したやり取りは、放っておくとAI Slopを加速させるかも」](https://qiita.com/inukai-masanori/items/141e960b0bab8015bdae)：全部が同じ温度感で並んで本題が埋もれるという観点を、温度と着地の均一さとして取り入れた
+- peryton 氏の [note 記事「AIが書いた文章は、ほんとうにゴミなのか？」](https://note.com/nice_loris4267/n/nfa3f4e08a8ae)：スロップは理路が薄いまま補助線だけが増えた文章だという整理を取り入れた。薄さの判定で、補助線が理路を支えているかを見る
 
 ## 作者
 
