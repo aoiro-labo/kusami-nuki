@@ -85,7 +85,7 @@ def analyze(text: str) -> dict:
     aphorism = sum(
         1
         for p in paras
-        if len(p) <= 25 and core(p).endswith(("だ。", "である。")) and "「" not in p
+        if len(p) <= 25 and core(p).endswith(("だ。", "である。", "ある。")) and "「" not in p
     )
 
     # 接続詞で始まる段落
@@ -107,7 +107,7 @@ def analyze(text: str) -> dict:
         "た3連続以上の箇所": runs3,
         "文末の種類数": len(tails),
         "もちろん": joined.count("もちろん"),
-        "二重否定": len(re.findall(r"わけではない|わけでもない|なくはない", joined)),
+        "二重否定": len(re.findall(r"わけでは(ない|ありません)|わけでもない|なくはない|ということではない", joined)),
         "未来予告": len(re.findall(r"まだ知らな|知る由もな|ことになるとは", joined)),
         "近接反復候補": near_repeats,
         "近接反復/1000字": round(1000 * near_repeats / max(n_chars, 1), 1),
@@ -129,7 +129,7 @@ THRESHOLDS = {
     "た3連続以上の箇所": (">=3 は候補", lambda v, r: v >= 3),
     "もちろん": (">=2 は構成を確認", lambda v, r: v >= 2),
     "二重否定": (">=3 は候補", lambda v, r: v >= 3),
-    "未来予告": (">=2 は置き場を確認", lambda v, r: v >= 2),
+    "未来予告": (">=1 は置き場を確認（話末か、途中か）", lambda v, r: v >= 1),
     "近接反復/1000字": (">=2.5 は候補（フレーズ一覧を目視確認）", lambda v, r: v >= 2.5),
     "格言・決め台詞候補": (">=3 は候補", lambda v, r: v >= 3),
     "記法(**)": ("1以上は除去", lambda v, r: v >= 1),
