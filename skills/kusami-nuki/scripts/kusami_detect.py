@@ -95,8 +95,27 @@ def analyze(text: str) -> dict:
         if re.match(r"^(しかし|だが|そして|すると|だから|でも)[、。]", p)
     )
 
+    # 文の長さの均質化（変動係数 CV：小さいほど文の長さがそろっている）
+    import statistics
+
+    sent_lens = [len(x) for x in sents]
+    cv = (
+        statistics.pstdev(sent_lens) / statistics.mean(sent_lens)
+        if len(sent_lens) > 2 and statistics.mean(sent_lens) > 0
+        else 0.0
+    )
+    comma_interval = n_chars / joined.count("、") if joined.count("、") else 0
+    conj_paras = sum(
+        1
+        for para in paras
+        if re.match(r"^(しかし|だが|そして|すると|だから|でも|また|一方|つまり|例えば|なお)[、。]", para)
+    )
+
     return {
         "段落数": len(paras),
+        "文長CV": round(cv, 2),
+        "読点間隔": round(comma_interval, 1),
+        "段落冒頭の接続詞率": round(conj_paras / max(len(paras), 1), 2),
         "空行率%": round(100 * blanks / max(len(lines), 1), 1),
         "平均段落長": round(sum(len(p) for p in paras) / max(len(paras), 1), 1),
         "平均文長": round(n_chars / n_sents, 1),
@@ -132,6 +151,8 @@ THRESHOLDS = {
     "未来予告": (">=1 は置き場を確認（話末か、途中か）", lambda v, r: v >= 1),
     "近接反復/1000字": (">=2.5 は候補（フレーズ一覧を目視確認）", lambda v, r: v >= 2.5),
     "格言・決め台詞候補": (">=3 は候補", lambda v, r: v >= 3),
+    "文長CV": ("<0.50 は均質化の候補（手書きの文章では0.6前後が観測されている）", lambda v, r: 0 < v < 0.50),
+    "段落冒頭の接続詞率": (">=0.15 は候補（会話の多い文章では薄まる）", lambda v, r: v >= 0.15),
     "記法(**)": ("1以上は除去", lambda v, r: v >= 1),
     "記法(行末\\)": ("1以上は除去", lambda v, r: v >= 1),
 }
