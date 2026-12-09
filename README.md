@@ -225,10 +225,10 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 
 ## 謝辞・参考文献
 
-- リポジトリ構成と検証の進め方：[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) を参考にしました。スキル定義を `skills/<name>/SKILL.md` に置く構成、Before → After の例で示す方法、推敲前後を比べて意味の変化を点検する検証（evals）の考え方を採り入れています。
-- AIっぽさの兆候：[blader/humanizer](https://github.com/blader/humanizer) が挙げる「XではなくY」「一行の決めゼリフで締める」などの兆候は、堀内亮平氏の note 記事「AIっぽさを消す文章Skills5つを"素振り"して、自分に合った1本を見つける」（horiday018）経由で取り込みました。
-- 校閲観点の補強：minorun365 氏の Qiita 記事「手書きをやめた途端、ブログが全部AI臭くなったあなたへ！ マシにする方法教えます」と、veltrea 氏の note 記事「ブログ界隈に広がるAIスロップ」から、言い回しの具体化と「検証したかどうかを軸にする」観点を取り込みました。
-- 別の整理との統合：Gemini で整理された校閲観点メモ（kimo-detector）のうち、維持すべき軸とチェックリストを v1.1.0 で統合しました。
+- [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)：リポジトリ構成と検証の進め方を参考にした。スキル定義を `skills/<name>/SKILL.md` に置く構成、Before → After の例で示す方法、推敲前後を比べて意味の変化を点検する検証（evals）の考え方を取り入れた。v2.0.0 では、意味保持を最優先にする手順と照合の進め方も取り入れた
+- [blader/humanizer](https://github.com/blader/humanizer)：「XではなくY」「一行の決めゼリフで締める」など、AIっぽさの兆候の整理を取り入れた。取り込みは堀内亮平氏（horiday018）の note 記事「AIっぽさを消す文章Skills5つを"素振り"して、自分に合った1本を見つける」経由
+- minorun365 氏の Qiita 記事「手書きをやめた途端、ブログが全部AI臭くなったあなたへ！ マシにする方法教えます」：言い回しを具体的な値や事実に置き換える観点を取り入れた
+- veltrea 氏の note 記事「ブログ界隈に広がるAIスロップ」：「できる」と「できそう」を混ぜない、前提条件を明示する観点を取り入れた
 
 ## 作者
 
