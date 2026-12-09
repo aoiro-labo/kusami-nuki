@@ -225,7 +225,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 
 ## 編集方針
 
-このリポジトリの文章（README、SKILL.md、CHANGELOG）は、コミット前に kusami-nuki 自身で校閲する。
+サンプルとして原文のまま残すもの（evals の Before など）を除き、このリポジトリの文章（README、SKILL.md、docs、evals の期待値、CHANGELOG）は、コミット前に kusami-nuki 自身で校閲する。
 
 ## 謝辞・参考文献
 
