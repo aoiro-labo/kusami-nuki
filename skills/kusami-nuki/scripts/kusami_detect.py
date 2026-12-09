@@ -134,6 +134,9 @@ def analyze(text: str) -> dict:
         "三連候補": triple_candidates,
         "格言・決め台詞候補": aphorism,
         "接続詞で始まる段落": conj_start,
+        "感嘆符": joined.count("！") + joined.count("!"),
+        "絵文字": sum(1 for ch in joined if ord(ch) >= 0x1F000 or ch in "🚨🔥✨"),
+        "誇張語彙": len(re.findall(r"革命|最強|チート|次元が違う|ヤバ|実質|民主化|取り残さ|ガチで|マジで", joined)),
         "記法(**)": joined.count("**"),
         "記法(行末\\)": sum(1 for l in lines if l.rstrip().endswith("\\")),
     }
@@ -153,6 +156,8 @@ THRESHOLDS = {
     "格言・決め台詞候補": (">=3 は候補", lambda v, r: v >= 3),
     "文長CV": ("<0.50 は均質化の候補（手書きの文章では0.6前後が観測されている）", lambda v, r: 0 < v < 0.50),
     "段落冒頭の接続詞率": (">=0.15 は候補（会話の多い文章では薄まる）", lambda v, r: v >= 0.15),
+    "誇張語彙": (">=3 は誇張と意義づけの候補", lambda v, r: v >= 3),
+    "感嘆符": (">=5 は温度の候補", lambda v, r: v >= 5),
     "記法(**)": ("1以上は除去", lambda v, r: v >= 1),
     "記法(行末\\)": ("1以上は除去", lambda v, r: v >= 1),
 }
