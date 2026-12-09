@@ -241,6 +241,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 - [blader/humanizer](https://github.com/blader/humanizer)：「XではなくY」「一行の決めゼリフで締める」など、AIっぽさの兆候の整理を取り入れた
 - minorun365 氏の [Qiita 記事「手書きをやめた途端、ブログが全部AI臭くなったあなたへ！ マシにする方法教えます」](https://qiita.com/minorun365/items/faa50b7662b86e1df29c)：言い回しを具体的な値や事実に置き換える観点を取り入れた
 - veltrea 氏の [note 記事「ブログ界隈に広がるAIスロップ」](https://note.com/veltrea/n/n13bfdc877924)：「できる」と「できそう」を混ぜない、前提条件を明示する観点を取り入れた
+- st43 氏の [Zenn 記事「ドキュメントのAI Slopを抑止するためのSkillつくってあんま意味なかったので消した」](https://zenn.dev/st43/articles/a4eaee738d4626)と、記事が引く論文 [Measuring AI "Slop" in Text (2025)](https://arxiv.org/abs/2509.19163)：長さに対して中身が薄い段落と本題から外れた堆積の観点と、LLM の自己判定はスロップを過小評価するという前提を取り入れた
 
 ## 作者
 
