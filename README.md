@@ -245,6 +245,8 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 - watany 氏の [Qiita 記事「AIエージェントがあれば技術書なんてすぐ書けるでしょ、と思ったが無理だった」](https://qiita.com/watany/items/11358e8e8966d5e48a09)：輸入された記法（emダッシュ、コロン付き箇条書き）の観点と、型を機械的に刈り取ると別の偏りの単調な文章になるという注意を取り入れた
 - よしむら氏の [note 記事「AI SLOPに苦言する私が自分のnoteを調べてみた」](https://note.com/datamanagement/n/n9469a562b169)：文の長さの均質化（変動係数）、読点間隔、段落冒頭の接続詞の増加という、形態素解析で測れる変化を取り入れた
 - [iKora128/stop-ai-slop-jp](https://github.com/iKora128/stop-ai-slop-jp)：全段落が同じ長さ・同じ着地になる均質化の観点が、文長CV の検出と重なることを確認した
+- ttaniguchi 氏の [Zenn 記事「AIが書く量を増やすより、AIスロップを減らしたい」](https://zenn.dev/ttaniguchi/articles/ai-prompting-next)：内容が正しくても読み手の判断に使いにくい成果物はスロップだという観点を、薄さの判定に取り入れた
+- inukai-masanori 氏の [Qiita 記事「AIを介したやり取りは、放っておくとAI Slopを加速させるかも」](https://qiita.com/inukai-masanori/items/141e960b0bab8015bdae)：全部が同じ温度感で並んで本題が埋もれるという観点を、温度と着地の均一さとして取り入れた
 
 ## 作者
 
