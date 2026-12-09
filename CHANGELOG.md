@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-10
+
+- リポジトリ構成と検証を nanaism/yomiyasu に倣って整備：evals（検証ケース3件と実施手順）、docs/limitations.md（限界の詳細）を追加。
+- README に「謝辞・参考文献」を追加し、参考元（yomiyasu、humanizer、堀内亮平氏・minorun365氏・veltrea氏の記事、kimo-detector）を明記。
+
 ## 1.2.0 - 2026-12-10
 
 - スキル単体で使える形に直した。文体プロファイルは「あれば優先、無くても成立する」位置づけに変更し、手順もそれに合わせた。
