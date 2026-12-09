@@ -219,7 +219,8 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 │   └── kusami-nuki/
 │       ├── SKILL.md         スキル本体
 │       └── scripts/
-│           └── kusami_check.py  校閲前後の照合（数値・固有名詞・禁止語）
+│           ├── kusami_check.py  校閲前後の照合（数値・固有名詞・禁止語）
+│           └── kusami_detect.py 検出（文末・空行・反復などの数値と候補）
 ├── evals/                   検証ケース（Before と期待値）
 ├── docs/
 │   └── limitations.md       限界の詳細

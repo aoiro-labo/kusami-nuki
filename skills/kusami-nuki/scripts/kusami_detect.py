@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""kusami-nuki 検出スクリプト。
+
+テキストファイル（1段落1行、空行は空の行）を読み、キモさの指標を機械的に数える。
+数えられるものはここで数え、閾値を超えた項目を候補として出す。
+意味の判定はしない。候補の採否は SKILL.md の手順と文体プロファイルで決める。
+
+使い方: kusami_detect.py <file> [--json]
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def split_sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[。！？])", text) if len(s.strip()) >= 2]
+
+
+def core(s: str) -> str:
+    return s.rstrip("」』）)")
+
+
+def is_ta_ending(s: str) -> bool:
+    return core(s).endswith(("た。", "だった。"))
+
+
+def analyze(text: str) -> dict:
+    lines = text.split("\n")
+    paras = [l.strip() for l in lines if l.strip()]
+    blanks = sum(1 for l in lines if not l.strip())
+    joined = "".join(paras)
+    n_chars = len(joined)
+    sents = split_sentences(joined)
+    n_sents = max(len(sents), 1)
+
+    # 文末（率と密度は全文、連続は地の文の段落単位で数える。
+    # 全文を連結すると会話や場面転換をまたいで数えてしまうため）
+    ta_flags = [is_ta_ending(s) for s in sents]
+    ta_count = sum(ta_flags)
+    # 連続の単位は「場面ブロック」：地の文の段落の連なり。
+    # 会話段落と場面転換の行でブロックを区切る。原文は1段落1文が多く、
+    # 段落単位では連続が見えず、全文連結では場面をまたいでしまうため。
+    max_run = 0
+    runs3 = 0
+    run = 0
+    for para in paras:
+        if para.startswith("「") or re.fullmatch(r"[◇＊*…・\s]+", para):
+            run = 0
+            continue
+        for s in split_sentences(para):
+            if is_ta_ending(s):
+                run += 1
+                if run == 3:
+                    runs3 += 1
+                max_run = max(max_run, run)
+            else:
+                run = 0
+    # 文末2文字の多様性
+    tails = {core(s)[-3:] for s in sents if len(core(s)) >= 3}
+
+    # 近接反復：8グラムが300字以内に再出現
+    grams: dict[str, list[int]] = {}
+    for i in range(len(joined) - 7):
+        g = joined[i : i + 8]
+        if any(c in g for c in "、。・「」『』（）"):
+            continue
+        grams.setdefault(g, []).append(i)
+    near_repeats = 0
+    seen_pairs = set()
+    repeat_phrases: dict[str, int] = {}
+    for g, positions in grams.items():
+        for a, b in zip(positions, positions[1:]):
+            if b - a <= 300 and g not in seen_pairs:
+                near_repeats += 1
+                seen_pairs.add(g)
+                repeat_phrases[g] = repeat_phrases.get(g, 0) + 1
+
+    # 三連候補：読点2つ以上で要素が並ぶ文
+    triple_candidates = sum(
+        1 for s in sents if s.count("、") >= 2 and len(s) <= 60
+    )
+
+    # 決め台詞・格言候補：短い断定の単独段落
+    aphorism = sum(
+        1
+        for p in paras
+        if len(p) <= 25 and core(p).endswith(("だ。", "である。")) and "「" not in p
+    )
+
+    # 接続詞で始まる段落
+    conj_start = sum(
+        1
+        for p in paras
+        if re.match(r"^(しかし|だが|そして|すると|だから|でも)[、。]", p)
+    )
+
+    return {
+        "段落数": len(paras),
+        "空行率%": round(100 * blanks / max(len(lines), 1), 1),
+        "平均段落長": round(sum(len(p) for p in paras) / max(len(paras), 1), 1),
+        "平均文長": round(n_chars / n_sents, 1),
+        "読点/100字": round(100 * joined.count("、") / max(n_chars, 1), 2),
+        "た終わり率%": round(100 * ta_count / n_sents, 1),
+        "た終わり密度/1000字": round(1000 * ta_count / max(n_chars, 1), 1),
+        "た最大連続": max_run,
+        "た3連続以上の箇所": runs3,
+        "文末の種類数": len(tails),
+        "もちろん": joined.count("もちろん"),
+        "二重否定": len(re.findall(r"わけではない|わけでもない|なくはない", joined)),
+        "未来予告": len(re.findall(r"まだ知らな|知る由もな|ことになるとは", joined)),
+        "近接反復候補": near_repeats,
+        "近接反復/1000字": round(1000 * near_repeats / max(n_chars, 1), 1),
+        "反復フレーズ上位": sorted(repeat_phrases, key=lambda g: -repeat_phrases[g])[:5],
+        "三連候補": triple_candidates,
+        "格言・決め台詞候補": aphorism,
+        "接続詞で始まる段落": conj_start,
+        "記法(**)": joined.count("**"),
+        "記法(行末\\)": sum(1 for l in lines if l.rstrip().endswith("\\")),
+    }
+
+
+# 閾値は、キモさが確認された実例と、通常の小説の実測の比較から置いた目安。
+# 率ではなく密度と連続で見る項目が多いのは、短文では率が同じでも密度が上がるため。
+THRESHOLDS = {
+    "空行率%": (">=45 かつ 平均段落長<25 なら過剰候補", lambda v, r: v >= 45 and r["平均段落長"] < 25),
+    "た終わり密度/1000字": (">=13 で文末の単調さと合わせて確認", lambda v, r: v >= 13),
+    "た最大連続": (">=4 は候補（場面・段落単位で数え直す）", lambda v, r: v >= 4),
+    "た3連続以上の箇所": (">=3 は候補", lambda v, r: v >= 3),
+    "もちろん": (">=2 は構成を確認", lambda v, r: v >= 2),
+    "二重否定": (">=3 は候補", lambda v, r: v >= 3),
+    "未来予告": (">=2 は置き場を確認", lambda v, r: v >= 2),
+    "近接反復/1000字": (">=2.5 は候補（フレーズ一覧を目視確認）", lambda v, r: v >= 2.5),
+    "格言・決め台詞候補": (">=3 は候補", lambda v, r: v >= 3),
+    "記法(**)": ("1以上は除去", lambda v, r: v >= 1),
+    "記法(行末\\)": ("1以上は除去", lambda v, r: v >= 1),
+}
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    as_json = "--json" in sys.argv
+    if not args:
+        print("usage: kusami_detect.py <file> [--json]", file=sys.stderr)
+        return 2
+    text = Path(args[0]).read_text(encoding="utf-8")
+    result = analyze(text)
+    flags = [
+        f"{k}: {result[k]}（{desc}）"
+        for k, (desc, fn) in THRESHOLDS.items()
+        if fn(result[k], result)
+    ]
+    if as_json:
+        print(json.dumps({"metrics": result, "flags": flags}, ensure_ascii=False, indent=2))
+    else:
+        for k, v in result.items():
+            print(f"{k}: {v}")
+        print("\n候補:")
+        for f in flags:
+            print(f"- {f}")
+        if not flags:
+            print("- なし")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
