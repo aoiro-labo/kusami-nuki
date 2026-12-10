@@ -135,6 +135,7 @@ def analyze(text: str) -> dict:
         "格言・決め台詞候補": aphorism,
         "接続詞で始まる段落": conj_start,
         "句点の後の括弧": len(re.findall(r"。（", joined)),
+        "ていく/てゆく": f"{len(re.findall(r'ていく', joined))}/{len(re.findall(r'てゆく', joined))}",
         "感嘆符": joined.count("！") + joined.count("!"),
         "絵文字": sum(1 for ch in joined if ord(ch) >= 0x1F000 or ch in "🚨🔥✨"),
         "誇張語彙": len(re.findall(r"革命|最強|チート|次元が違う|ヤバ|実質|民主化|取り残さ|ガチで|マジで", joined)),
