@@ -166,6 +166,36 @@ EXTERNAL_META = [
 ]
 
 
+EXAMPLE_META = [
+    {
+        "item_id": "sns-promo",
+        "model": "synthetic-example",
+        "generator": "handwritten-example",
+        "genre": "SNS",
+        "subgenre": "宣伝投稿",
+        "style": "口語",
+        "tone": "宣伝",
+        "tendency": ["釣り見出し", "不安の訴求", "手軽さの誇張", "宣伝の締め"],
+        "target": "300",
+        "prompt": "検出確認用の作例。実在の投稿ではない",
+        "notes": "記事・SNSの型の検出を確認するための作例",
+    },
+    {
+        "item_id": "article-howto",
+        "model": "synthetic-example",
+        "generator": "handwritten-example",
+        "genre": "記事",
+        "subgenre": "ハウツー",
+        "style": "です・ます",
+        "tone": "宣伝",
+        "tendency": ["釣り見出し", "数の宣言", "まとめの再掲", "宣伝の締め"],
+        "target": "400",
+        "prompt": "検出確認用の作例。実在の記事ではない",
+        "notes": "記事の型の検出を確認するための作例",
+    },
+]
+
+
 def make_item(item_id, genre, subgenre, style, tone, tendency, target, prompt, notes,
               model=MODEL, generator=GENERATOR, created=CREATED):
     raw = ROOT / f"{item_id}.md"
@@ -199,6 +229,7 @@ def make_item(item_id, genre, subgenre, style, tone, tendency, target, prompt, n
 def main() -> int:
     items = [make_item(*row) for row in META]
     items.extend(make_item(**meta) for meta in EXTERNAL_META)
+    items.extend(make_item(**meta) for meta in EXAMPLE_META)
     index = {
         "version": 1,
         "created_at": CREATED,

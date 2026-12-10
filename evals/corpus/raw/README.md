@@ -8,6 +8,7 @@
 - `<id>.md`: 素の本文です。
 - `<id>.applied.md`: kusami-nuki を適用した本文です（一部）。
 - `build_index.py`: `index.json` を再生成します。
+- `sns-promo.md`、`article-howto.md`: 宣伝投稿とハウツー記事の型を確認する作例です。実在の投稿や記事ではなく、メタデータの model は `synthetic-example` です。applied と対で置いています。
 - `review.py`: 行単位のフィードバックツールです。
 - `feedback.jsonl`: フィードバックの保存先です（実行時に作られます）。
 - `story-kishotenketsu-gemini.md`、`story-kishotenketsu-chatgpt.md`、`story-kishotenketsu-claude.md`、`story-kishotenketsu-deepseek.md`、`story-kishotenketsu-grok.md`: 同じプロンプトで生成した500字の比較用掌編です。モデル名とプロンプトは `index.json` にあります。
@@ -27,8 +28,9 @@
 ## 追加するとき
 
 1. `evals/corpus/raw/<id>.md` を書く
-2. `build_index.py` の `META` に1行足す
+2. `build_index.py` の `META`、`EXTERNAL_META`、`EXAMPLE_META` のどれかに足す。作例は `EXAMPLE_META` に入れ、model を `synthetic-example` にする
 3. `python build_index.py` を実行する
+4. `python3 evals/corpus/stats.py` で偏りを見る。小説、特定のモデル、だ・である調に寄っているため、足すときは不足しているジャンルと文体を優先する
 
 ## フィードバック
 

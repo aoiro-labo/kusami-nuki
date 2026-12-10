@@ -4,6 +4,11 @@
 
 使い方:
     python3 kusami_corpus.py <対象.txt> --corpus <コーパスのフォルダ>
+    python3 kusami_corpus.py <対象.md> --corpus <コーパスのフォルダ> --genre 小説
+
+コーパス側は .txt と .md を読みます。README.md と *.applied.md は除きます。
+--genre は、コーパスのフォルダに index.json があるときに genre で絞ります。
+対象がコーパスの中にある場合は、その1本を除いて比べます。
 
 やっていること:
 - 文字4-gramで、対象の言い回しのうちコーパスにも現れるものの割合を出す。
@@ -18,6 +23,7 @@
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -55,9 +61,24 @@ def main() -> int:
     ap.add_argument("target")
     ap.add_argument("--corpus", required=True)
     ap.add_argument("--top", type=int, default=8)
+    ap.add_argument("--genre", default=None, help="index.json の genre で絞る")
     args = ap.parse_args()
 
-    corpus_files = sorted(Path(args.corpus).glob("*.txt"))
+    corpus_dir = Path(args.corpus)
+    corpus_files = sorted(
+        f for f in list(corpus_dir.glob("*.txt")) + list(corpus_dir.glob("*.md"))
+        if f.name != "README.md" and not f.name.endswith(".applied.md")
+    )
+    if args.genre:
+        index_path = corpus_dir / "index.json"
+        if not index_path.is_file():
+            print("--genre にはコーパスのフォルダの index.json が必要です", file=sys.stderr)
+            return 2
+        items = json.loads(index_path.read_text(encoding="utf-8")).get("items", [])
+        keep = {it["file"] for it in items if it.get("genre") == args.genre}
+        corpus_files = [f for f in corpus_files if f.name in keep]
+    target_path = Path(args.target).resolve()
+    corpus_files = [f for f in corpus_files if f.resolve() != target_path]
     if len(corpus_files) < 2:
         print("コーパスには2ファイル以上が必要です", file=sys.stderr)
         return 2

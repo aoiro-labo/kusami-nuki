@@ -406,7 +406,7 @@ class WebNovelConventionTest(unittest.TestCase):
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
-        for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md"):
+        for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
             with self.subTest(name=name):
                 findings = lint((CORPUS / name).read_text(encoding="utf-8"))
                 self.assertEqual([], findings, name)
@@ -422,6 +422,46 @@ class BoundaryCorpusTest(unittest.TestCase):
     def test_dialogue_corpus_has_no_narrative_quote_metric(self):
         metrics = detect((CORPUS / "natural_dialogue.md").read_text(encoding="utf-8"))
         self.assertEqual(0.0, metrics["地の文の鉤括弧/1000字"])
+
+
+class CorpusIndexTest(unittest.TestCase):
+    def test_index_matches_files(self):
+        raw = CORPUS / "raw"
+        items = json.loads((raw / "index.json").read_text(encoding="utf-8"))["items"]
+        listed = set()
+        for it in items:
+            with self.subTest(id=it["id"]):
+                text = (raw / it["file"]).read_text(encoding="utf-8")
+                self.assertEqual(it["chars"], len(text))
+                self.assertTrue(it["prompt"])
+                listed.add(it["file"])
+                if it["applied_file"]:
+                    applied = (raw / it["applied_file"]).read_text(encoding="utf-8")
+                    self.assertEqual(it["applied_chars"], len(applied))
+                    listed.add(it["applied_file"])
+        on_disk = {f.name for f in raw.glob("*.md") if f.name != "README.md"}
+        self.assertEqual(on_disk, listed)
+
+    def test_synthetic_examples_are_labelled(self):
+        raw = CORPUS / "raw"
+        items = json.loads((raw / "index.json").read_text(encoding="utf-8"))["items"]
+        for it in items:
+            if it["id"] in ("sns-promo", "article-howto"):
+                self.assertEqual(it["model"], "synthetic-example")
+                self.assertIsNotNone(it["applied_file"])
+
+    def test_corpus_tool_reads_markdown_and_genre(self):
+        raw = CORPUS / "raw"
+        script = ROOT / "skills/kusami-nuki/scripts/kusami_corpus.py"
+        r = subprocess.run(
+            [sys.executable, str(script), str(raw / "story-kishotenketsu-gemini.md"),
+             "--corpus", str(raw), "--genre", "小説"],
+            capture_output=True, text=True, encoding="utf-8", env=ENV,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("既視感率", r.stdout)
+        self.assertNotIn("sns-promo", r.stdout)
+        self.assertNotIn("story-kishotenketsu-gemini.md:", r.stdout)
 
 
 class EncodingTest(unittest.TestCase):

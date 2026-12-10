@@ -633,6 +633,56 @@
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
       "notes": "モデル名はユーザー指定。タイトルに字数の注記、末尾に構成の説明が付く"
+    },
+    {
+      "id": "sns-promo",
+      "file": "sns-promo.md",
+      "applied_file": "sns-promo.applied.md",
+      "model": "synthetic-example",
+      "generator": "handwritten-example",
+      "genre": "SNS",
+      "subgenre": "宣伝投稿",
+      "style": "口語",
+      "tone": "宣伝",
+      "tendency": [
+        "釣り見出し",
+        "不安の訴求",
+        "手軽さの誇張",
+        "宣伝の締め"
+      ],
+      "length_target": "300",
+      "chars": 222,
+      "lines": 12,
+      "applied_chars": 102,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "検出確認用の作例。実在の投稿ではない",
+      "notes": "記事・SNSの型の検出を確認するための作例"
+    },
+    {
+      "id": "article-howto",
+      "file": "article-howto.md",
+      "applied_file": "article-howto.applied.md",
+      "model": "synthetic-example",
+      "generator": "handwritten-example",
+      "genre": "記事",
+      "subgenre": "ハウツー",
+      "style": "です・ます",
+      "tone": "宣伝",
+      "tendency": [
+        "釣り見出し",
+        "数の宣言",
+        "まとめの再掲",
+        "宣伝の締め"
+      ],
+      "length_target": "400",
+      "chars": 275,
+      "lines": 22,
+      "applied_chars": 58,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "検出確認用の作例。実在の記事ではない",
+      "notes": "記事の型の検出を確認するための作例"
     }
   ]
 }
