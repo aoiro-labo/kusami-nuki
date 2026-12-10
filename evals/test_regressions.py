@@ -200,6 +200,33 @@ class YomiyasuParityTest(unittest.TestCase):
         self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
 
 
+class WebNovelConventionTest(unittest.TestCase):
+    def test_single_ellipsis_is_flagged(self):
+        kinds = [f["kind"] for f in lint("そうか…。\n")]
+        self.assertIn("三点リーダー（単独）", kinds)
+
+    def test_double_ellipsis_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("そうか……。\n")]
+        self.assertNotIn("三点リーダー（単独）", kinds)
+        self.assertNotIn("三点リーダー（過剰）", kinds)
+
+    def test_triple_ellipsis_is_flagged(self):
+        kinds = [f["kind"] for f in lint("そうか………。\n")]
+        self.assertIn("三点リーダー（過剰）", kinds)
+
+    def test_dialogue_final_period_is_flagged(self):
+        kinds = [f["kind"] for f in lint("「そうだ。」と言った。\n")]
+        self.assertIn("会話の末尾の句点", kinds)
+
+    def test_question_mark_without_space_is_flagged(self):
+        kinds = [f["kind"] for f in lint("本当？そうだ。\n")]
+        self.assertIn("疑問符・感嘆符の後の空白", kinds)
+
+    def test_question_mark_with_space_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("本当？ そうだ。\n")]
+        self.assertNotIn("疑問符・感嘆符の後の空白", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md"):

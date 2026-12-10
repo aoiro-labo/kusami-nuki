@@ -78,7 +78,9 @@ PATTERNS = [
     ("未来予告", re.compile(r"まだ知らな|知る由もな|ことになるとは"), "置き場（話の途中か、最後か）"),
     ("句点の後の括弧", re.compile(r"。[（(]"), "補足は句点の前、ツッコミは行を分ける"),
     ("地の文の鉤括弧", None, "発話でない「」は概念や隠喩の囲いになっていないか"),  # 特殊処理
-    ("三点リーダー", re.compile(r"…{2,}"), "行単位で間が重なっていないか"),
+    ("三点リーダー（単独）", re.compile(r"(?<!…)…(?!…)"), "Web小説では「……」を最小単位にすることが多い"),
+    ("三点リーダー（過剰）", re.compile(r"…{3,}"), "同じ間が続いていないか"),
+    ("疑問符・感嘆符の後の空白", re.compile(r"[？！!?](?=[^\s」』）)、。…])"), "疑問符・感嘆符の後に空白を入れる慣習がある"),
     ("誇張語彙", re.compile(r"革命|最強|チート|次元が違う|ヤバ|実質|民主化|取り残さ|ガチで|マジで"), "誇張と意義づけになっていないか"),
     ("記法(**)", re.compile(r"\*\*"), "平文で反映されない記法は除去"),
     ("記法(行末\\)", None, "行末のバックスラッシュは除去"),  # 特殊処理
@@ -161,8 +163,10 @@ def lint_lines(lines):
                 reported = True
         for name, pat, note in PATTERNS:
             if name == "地の文の鉤括弧":
-                for m in re.finditer(r"「[^」]{1,40}」", text):
+                for m in re.finditer(r"「[^」]{1,200}」", text):
                     if is_dialogue_quote(text, m):
+                        if m.group(0)[:-1].endswith("。"):
+                            findings.append({"line": i, "kind": "会話の末尾の句点", "match": m.group(0)[-8:], "note": "カギ括弧内の会話の末尾に句点を打たない慣習がある"})
                         continue
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
             elif name == "ダッシュの演出":
