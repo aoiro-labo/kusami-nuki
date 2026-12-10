@@ -168,6 +168,17 @@ def analyze(text: str) -> dict:
         if len(para_lens) > 3 and statistics.mean(para_lens) > 0
         else 0.0
     )
+    sent_mean = statistics.mean(sent_lens) if sent_lens else 0.0
+    sent_sd = statistics.pstdev(sent_lens) if len(sent_lens) > 1 else 0.0
+    burstiness = (sent_sd - sent_mean) / (sent_sd + sent_mean) if sent_mean > 0 else 0.0
+    para_sent_counts = [len(split_sentences(p)) for p in paras]
+    para_sent_cv = (
+        statistics.pstdev(para_sent_counts) / statistics.mean(para_sent_counts)
+        if len(para_sent_counts) > 3 and statistics.mean(para_sent_counts) > 0
+        else 0.0
+    )
+    plain_text = re.sub(r"「[^」]*」", "", joined)
+    contrast_ratio = 100 * len(re.findall(r"ではなく", plain_text)) / max(n_sents, 1)
     connectives = re.findall(
         r"しかし|だが|そして|すると|だから|でも|また|一方|つまり|例えば|なお|ただし|"
         r"あるいは|ただ|しかも|それで|そこで|ところが|ゆえに|したがって",
@@ -241,8 +252,12 @@ def analyze(text: str) -> dict:
 
     return {
         "段落数": len(paras),
+        "文数": n_sents,
         "文長CV": round(cv, 2),
+        "文長バースト性": round(burstiness, 2),
         "段落長CV": round(para_cv, 2),
+        "段落文数CV": round(para_sent_cv, 2),
+        "否定対比率%": round(contrast_ratio, 1),
         "接続詞の種類数": len(set(connectives)),
         "接続詞の合計": len(connectives),
         "読点間隔": round(comma_interval, 1),
@@ -279,7 +294,7 @@ def analyze(text: str) -> dict:
         "ました最大連続": max((len(list(g)) for k, g in __import__("itertools").groupby([bool(re.search(r"(ました|でした)。$", x.strip())) for x in sents]) if k), default=0),
         "ます形短文3連続": masu_short_runs,
         "否定形/1000字": round(1000 * len(re.findall(r"ない|ません|ではない|ずに", text)) / max(n_chars, 1), 1),
-        "ではなく回数": len(re.findall(r"ではなく", joined)),
+        "ではなく回数": len(re.findall(r"ではなく", plain_text)),
         "同一文末の最大連続": max((len(list(g)) for k, g in __import__("itertools").groupby([re.search(r"(ます|です|ました|でした|た|だ|である)。$", x.strip()).group(1) if re.search(r"(ます|です|ました|でした|た|だ|である)。$", x.strip()) else "" for x in sents]) if k), default=0),
         "箇条書きの最長項目": longest_item,
         "箇条書きの2文以上の項目": two_sent_items,
@@ -319,7 +334,10 @@ THRESHOLDS = {
     "近接反復/1000字": (">=2.5 は候補（フレーズ一覧を目視確認）", lambda v, r: v >= 2.5),
     "格言・決め台詞候補": (">=3 は候補", lambda v, r: v >= 3),
     "文長CV": ("<0.50 は均質化の候補（手書きの文章では0.6前後が観測されている）", lambda v, r: 0 < v < 0.50),
+    "文長バースト性": ("<-0.24 は文長のメリハリの乏しさの候補", lambda v, r: r["文数"] >= 8 and r["箇条書き比率%"] < 40 and v < -0.24),
     "段落長CV": ("<0.35 は段落長の均一化の候補", lambda v, r: v < 0.35 and r["段落数"] >= 4),
+    "段落文数CV": ("<0.20 は段落の文数がそろいすぎている候補", lambda v, r: v < 0.20 and r["段落数"] >= 4 and r["箇条書き比率%"] < 40),
+    "否定対比率%": (">=3.0% かつ2回以上で否定肯定対比の比率の候補", lambda v, r: r["文数"] >= 8 and r["ではなく回数"] >= 2 and v >= 3.0),
     "接続詞の種類数": ("接続詞が4回以上で種類が3以下なら偏りの候補", lambda v, r: r["接続詞の合計"] >= 4 and v <= 3),
     "段落冒頭の接続詞率": (">=0.15 は候補（会話の多い文章では薄まる）", lambda v, r: v >= 0.15),
     "句点の後の括弧": (">=2 は置き場の候補", lambda v, r: v >= 2),

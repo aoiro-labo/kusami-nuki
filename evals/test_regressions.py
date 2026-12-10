@@ -173,6 +173,17 @@ class YomiyasuParityTest(unittest.TestCase):
         self.assertLess(metrics["段落長CV"], 0.35)
         self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
 
+    def test_flat_sentence_rhythm_is_flagged(self):
+        text = "".join("あ" * 30 + "。" for _ in range(8))
+        metrics = detect(text)
+        self.assertLess(metrics["文長バースト性"], -0.24)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
+    def test_negation_contrast_ratio_is_flagged(self):
+        metrics = detect("AではなくBだ。CではなくDだ。Eだ。Fだ。Gだ。Hだ。Iだ。Jだ。\n")
+        self.assertGreaterEqual(metrics["否定対比率%"], 3.0)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

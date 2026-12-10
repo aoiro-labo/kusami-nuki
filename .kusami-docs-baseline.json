@@ -4,7 +4,7 @@
     "detect_categories": 7
   },
   "CREDITS.md": {
-    "lint": 14,
+    "lint": 15,
     "detect_categories": 6
   },
   "docs/development.md": {
@@ -12,11 +12,11 @@
     "detect_categories": 2
   },
   "docs/limitations.md": {
-    "lint": 16,
+    "lint": 19,
     "detect_categories": 7
   },
   "docs/research.md": {
-    "lint": 33,
+    "lint": 39,
     "detect_categories": 6
   },
   "docs/style-profile-prompt.md": {
@@ -44,7 +44,7 @@
     "detect_categories": 10
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 236,
+    "lint": 239,
     "detect_categories": 11
   }
 }

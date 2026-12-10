@@ -57,6 +57,7 @@ YOMIYASU_RULES = {
     "trailing_colon": ("kind", "行末のコロン"),
     "bold_label_list": ("kind", "太字ラベル"),
     "calque": ("kind", "直訳調"),
+    "renyo_noun": ("kind", "直訳調"),
     "sentence_end_repetition": ("kind", "文末の同型反復"),
     "short_mochiron": ("kind", "もちろん"),
     "dash_decoration": ("kind", "ダッシュの演出"),
