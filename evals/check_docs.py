@@ -28,7 +28,6 @@ DOC_GLOBS = [
     "CHANGELOG.md",
     "docs/**/*.md",
     "evals/**/README.md",
-    "site/**/*.md",
     "skills/**/SKILL.md",
 ]
 

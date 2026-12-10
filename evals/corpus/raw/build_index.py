@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""raw/ の本文から index.json を作る。"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+MODEL = "deepseek-v4.1-flash-1017"
+GENERATOR = "opencode-session"
+CREATED = "2026-12-10"
+
+# id, genre, subgenre, style, tone, tendency, length_target, prompt, notes
+META = [
+    ("blog-experience-short", "ブログ", "体験談", "です・ます", "親しみ", ["具体例", "一人称", "結論"], "600", "小さなメモアプリを1か月使った感想", ""),
+    ("blog-opinion-long", "ブログ", "意見", "だ・である", "断定的", ["論点整理", "反論", "提案"], "1800", "記録は残るが読まれない理由", ""),
+    ("novel-quiet-short", "小説", "情景", "だ・である", "静か", ["三人称", "会話少なめ", "余韻"], "900", "火曜の夜のコンビニ", ""),
+    ("novel-comic-medium", "小説", "会話劇", "だ・である", "ユーモア", ["一人称", "会話多め", "オチ"], "1800", "満員電車で降りられない話", ""),
+    ("report-migration", "報告", "社内報告", "です・ます", "事務的", ["数字", "表", "未確認の切り分け"], "900", "社内ナレッジ基盤の移行報告", ""),
+    ("announcement-feature", "告知", "製品", "です・ます", "宣伝", ["機能", "制約", "料金"], "500", "メモアプリの新機能告知", ""),
+    ("tweet-thread", "SNS", "スレッド", "口語", "皮肉", ["12投稿", "番号", "観察"], "12投稿", "会議が長い理由", ""),
+    ("essay-reflection", "エッセイ", "随想", "だ・である", "内省的", ["具体", "抽象", "結論を急がない"], "1200", "片づけられないことについて", ""),
+    ("tech-explainer", "技術解説", "設計", "です・ます", "説明的", ["比較", "トレードオフ", "具体例"], "1500", "オフライン同期の競合解決", ""),
+    ("review-honest", "レビュー", "製品レビュー", "口語", "辛口", ["長所", "短所", "向き不向き"], "800", "ノートアプリを3か月使ったレビュー", ""),
+    ("email-request", "メール", "依頼", "敬語", "丁寧", ["件名", "用件", "日程"], "300", "取材依頼のメール", ""),
+    ("minutes-telegraphic", "議事録", "キックオフ", "体言止め", "事務的", ["決定", "TODO", "次回"], "700", "新機能キックオフ議事録", ""),
+    ("poem-free", "詩", "自由詩", "自由詩", "静か", ["短い行", "余白"], "150", "窓", ""),
+    ("news-brief", "ニュース", "地域", "報道調", "客観", ["5W1H", "引用", "数字"], "600", "図書館の電子書籍拡大", ""),
+    ("faq-product", "FAQ", "製品", "Q&A", "説明", ["質問", "回答", "制約"], "600", "メモアプリのよくある質問", ""),
+    ("blog-year-long", "ブログ", "長期記録", "だ・である", "淡々", ["月別", "失敗", "変化"], "5000", "メモアプリを1年使った記録", "長文"),
+]
+
+
+def main() -> int:
+    items = []
+    for item_id, genre, subgenre, style, tone, tendency, target, prompt, notes in META:
+        raw = ROOT / f"{item_id}.md"
+        if not raw.is_file():
+            raise SystemExit(f"missing: {raw}")
+        text = raw.read_text(encoding="utf-8")
+        applied = ROOT / f"{item_id}.applied.md"
+        applied_text = applied.read_text(encoding="utf-8") if applied.is_file() else None
+        items.append(
+            {
+                "id": item_id,
+                "file": raw.name,
+                "applied_file": applied.name if applied_text is not None else None,
+                "model": MODEL,
+                "generator": GENERATOR,
+                "genre": genre,
+                "subgenre": subgenre,
+                "style": style,
+                "tone": tone,
+                "tendency": tendency,
+                "length_target": target,
+                "chars": len(text),
+                "lines": text.count("\n") + 1,
+                "applied_chars": len(applied_text) if applied_text is not None else None,
+                "language": "ja",
+                "created_at": CREATED,
+                "prompt": prompt,
+                "notes": notes,
+            }
+        )
+    index = {
+        "version": 1,
+        "created_at": CREATED,
+        "model": MODEL,
+        "generator": GENERATOR,
+        "items": items,
+    }
+    (ROOT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(items)} items -> {ROOT / 'index.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -19,6 +19,10 @@
     "lint": 8,
     "detect_categories": 4
   },
+  "evals/corpus/raw/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
   "evals/corpus/README.md": {
     "lint": 3,
     "detect_categories": 5
@@ -30,10 +34,6 @@
   "README.md": {
     "lint": 30,
     "detect_categories": 7
-  },
-  "site/README.md": {
-    "lint": 5,
-    "detect_categories": 4
   },
   "skills/kusami-nuki/SKILL.md": {
     "lint": 174,
