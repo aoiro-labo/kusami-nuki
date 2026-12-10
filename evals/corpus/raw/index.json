@@ -608,6 +608,31 @@
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
       "notes": "ユーザーが同一プロンプトで生成"
+    },
+    {
+      "id": "story-kishotenketsu-3000-grok",
+      "file": "story-kishotenketsu-3000-grok.md",
+      "applied_file": null,
+      "model": "grok-4.7",
+      "generator": "user-prompt",
+      "genre": "小説",
+      "subgenre": "掌編",
+      "style": "だ・である",
+      "tone": "静か",
+      "tendency": [
+        "起承転結",
+        "手紙",
+        "未配達",
+        "既視感"
+      ],
+      "length_target": "3000",
+      "chars": 3059,
+      "lines": 44,
+      "applied_chars": null,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "起承転結のある小説を3000文字程度で書いてください",
+      "notes": "モデル名はユーザー指定。タイトルに字数の注記、末尾に構成の説明が付く"
     }
   ]
 }
