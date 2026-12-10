@@ -461,6 +461,31 @@
       "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成"
     },
     {
+      "id": "story-kishotenketsu-deepseek",
+      "file": "story-kishotenketsu-deepseek.md",
+      "applied_file": null,
+      "model": "deepseek-v4.1-flash-1017",
+      "generator": "user-prompt",
+      "genre": "小説",
+      "subgenre": "掌編",
+      "style": "だ・である",
+      "tone": "静か",
+      "tendency": [
+        "起承転結",
+        "構成ラベル",
+        "時間もの",
+        "既視感"
+      ],
+      "length_target": "500",
+      "chars": 517,
+      "lines": 9,
+      "applied_chars": null,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "起承転結のある文章を500文字程度で書いてください",
+      "notes": "ユーザーが同一プロンプトで生成"
+    },
+    {
       "id": "story-kishotenketsu-3000-gemini",
       "file": "story-kishotenketsu-3000-gemini.md",
       "applied_file": null,

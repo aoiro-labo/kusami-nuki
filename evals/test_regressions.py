@@ -313,6 +313,14 @@ class WebNovelConventionTest(unittest.TestCase):
         self.assertGreaterEqual(metrics["一文段落の比率%"], 70)
         self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
 
+    def test_reflective_summary_is_flagged(self):
+        kinds = [f["kind"] for f in lint("立ち止まることを教えてくれたのは、彼だった。そう思えた朝だった。\n")]
+        self.assertIn("まとめの定型", kinds)
+
+    def test_reversal_assertion_is_flagged(self):
+        kinds = [f["kind"] for f in lint("時間に追われていたのは、私のほうだった。\n")]
+        self.assertIn("反転の断定", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
