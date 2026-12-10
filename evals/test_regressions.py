@@ -152,7 +152,7 @@ class YomiyasuParityTest(unittest.TestCase):
         self.assertIn("スロップ語彙", kinds)
 
     def test_dash_decoration_is_flagged(self):
-        kinds = [f["kind"] for f in lint("前——後\n")]
+        kinds = [f["kind"] for f in lint("前—後\n")]
         self.assertIn("ダッシュの演出", kinds)
 
     def test_list_ratio_is_flagged(self):

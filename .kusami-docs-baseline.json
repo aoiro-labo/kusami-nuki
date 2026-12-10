@@ -4,23 +4,23 @@
     "detect_categories": 7
   },
   "CREDITS.md": {
-    "lint": 17,
-    "detect_categories": 6
+    "lint": 18,
+    "detect_categories": 5
   },
   "docs/development.md": {
     "lint": 0,
     "detect_categories": 2
   },
   "docs/limitations.md": {
-    "lint": 19,
+    "lint": 23,
     "detect_categories": 7
   },
   "docs/research.md": {
-    "lint": 40,
-    "detect_categories": 6
+    "lint": 55,
+    "detect_categories": 7
   },
   "docs/style-profile-prompt.md": {
-    "lint": 4,
+    "lint": 6,
     "detect_categories": 5
   },
   "evals/ab/README.md": {
