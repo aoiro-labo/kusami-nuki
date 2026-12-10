@@ -87,7 +87,7 @@ def tail_sentences(lines):
             flush()
             title = line.lstrip("# ").strip()
             buf = []
-        elif line.strip() and not line.startswith(("-", "|", "```", ">")):
+        elif line.strip() and not line.startswith(("-", "|", "```", ">", "![")):
             buf.append(line.strip())
     flush()
     return sections
@@ -104,7 +104,12 @@ def main() -> int:
     if not args:
         print("usage: kusami_lint.py <file> [--json]", file=sys.stderr)
         return 2
-    lines = Path(args[0]).read_text(encoding="utf-8").split("\n")
+    raw = Path(args[0]).read_text(encoding="utf-8")
+    if raw.startswith("---"):
+        end = raw.find("\n---", 3)
+        if end != -1:
+            raw = raw[end + 4:]
+    lines = raw.split("\n")
     findings = lint_lines(lines)
     if as_json:
         print(json.dumps(findings, ensure_ascii=False, indent=2))
