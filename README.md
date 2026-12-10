@@ -54,7 +54,7 @@ AI生成・AI校閲の文章には、たとえば次のような形が残りま�
 
 検証用にAIが生成したサンプル文へ、このスキルを適用した例です。未適用（生成したまま）と適用後の全文を並べています。サンプル文は実在のサービスについての記述ではありません。同じものが [evals/case-04-before.md](evals/case-04-before.md) と [evals/case-04-after.md](evals/case-04-after.md) にもあり、検出箇所のチェックポイントは evals/case-04-expected.md にあります。
 
-検証は evals で行っています。型を意図的に仕込んだ文章（case-05〜07）を実際に校閲し、仕込みごとの結果と照合する進め方で、検出スクリプトの漏れもこの検証で直しました。進め方と結果は [evals/README.md](evals/README.md) にあります。
+検証は evals で行っています。型を意図的に仕込んだ文章（case-05〜08）を実際に校閲し、仕込みごとの結果と照合する進め方で、検出スクリプトの漏れもこの検証で直しました。進め方と結果は [evals/README.md](evals/README.md) にあります。`python3 evals/run_evals.py` で、仕込みケースの検出と照合をまとめて実行できます。
 
 ### Before（未適用）
 
@@ -221,8 +221,10 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 │   └── kusami-nuki/
 │       ├── SKILL.md         スキル本体
 │       └── scripts/
-│           ├── kusami_check.py  校閲前後の照合（数値・固有名詞・禁止語）
-│           └── kusami_detect.py 検出（文末・空行・反復などの数値と候補）
+│           ├── kusami_check.py  校閲前後の照合（数値・固有名詞・禁止語。--record-dir で照合の控えを残せる）
+│           ├── kusami_detect.py 検出（文末・空行・反復などの数値と候補）
+│           ├── kusami_diff.py   校閲前後の段落単位の差分の要約
+│           └── kusami_lint.py   行番号つきの候補一覧
 ├── evals/                   検証ケース（Before と期待値）
 ├── docs/
 │   └── limitations.md       限界の詳細
