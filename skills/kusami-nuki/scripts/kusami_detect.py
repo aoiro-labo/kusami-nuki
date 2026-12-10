@@ -138,6 +138,9 @@ def analyze(text: str) -> dict:
         "地の文の鉤括弧/1000字": round(1000 * sum(len(re.findall(r"「[^」]{1,40}」", para)) for para in paras if not para.startswith("「")) / max(n_chars, 1), 1),
         "三点リーダー/1000字": round(1000 * joined.count("…") / max(n_chars, 1), 1),
         "括弧補足/1000字": round(1000 * len(re.findall(r"（[^（）]{1,40}）", joined)) / max(n_chars, 1), 1),
+        "隣接文長差": round(statistics.mean([abs(a - b) for a, b in zip(sent_lens, sent_lens[1:])]) if len(sent_lens) > 1 else 0, 1),
+        "定型表現/1000字": round(1000 * len(re.findall(r"思わず|息を呑|目を見開|背筋|静寂|のだった|というものだ|他ならない|紛れもなく|言葉を失|かけがえのない|忘れられない", joined)) / max(n_chars, 1), 1),
+        "1文あたり読点": round(joined.count("、") / max(n_sents, 1), 2),
         "読み仮名風の括弧": len(re.findall(r"（[ぁ-んー]{1,12}）", joined)),
         "補足の括弧": len([x for x in re.findall(r"（[^（）]{1,30}）", joined) if not re.fullmatch(r"[ぁ-んー]{1,12}", x)]),
         "ていく/てゆく": f"{len(re.findall(r'ていく', joined))}/{len(re.findall(r'てゆく', joined))}",
@@ -167,6 +170,8 @@ THRESHOLDS = {
     "地の文の鉤括弧/1000字": (">=1.5 は多用の候補", lambda v, r: v >= 1.5),
     "三点リーダー/1000字": (">=12 は多用の候補", lambda v, r: v >= 12),
     "括弧補足/1000字": (">=1.5 は多用の候補", lambda v, r: v >= 1.5),
+    "隣接文長差": ("<10字 はリズムの均一さ候補", lambda v, r: 0 < v < 10),
+    "定型表現/1000字": (">=2.0 は既視感の候補", lambda v, r: v >= 2.0),
     "読み仮名風の括弧": ("補足の括弧と混在していたら、ルビ記法との取り違え候補", lambda v, r: v >= 2 and r.get("補足の括弧", 0) >= 2),
     "誇張語彙": (">=3 は誇張と意義づけの候補", lambda v, r: v >= 3),
     "感嘆符": (">=5 は温度の候補", lambda v, r: v >= 5),
@@ -188,6 +193,7 @@ def main() -> int:
         for k, (desc, fn) in THRESHOLDS.items()
         if fn(result[k], result)
     ]
+    result["候補カテゴリ数"] = len(flags)
     if as_json:
         print(json.dumps({"metrics": result, "flags": flags}, ensure_ascii=False, indent=2))
     else:
