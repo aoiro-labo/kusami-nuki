@@ -24,5 +24,6 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 - similarmetal 氏の [Qiita 記事「AIは日本語が苦手？トークンとデータで見る言語格差の現実」](https://qiita.com/similarmetal/items/c964b64f79fd1d3ecb75)：日本語の学習データ比率とトークン効率の差を、限界の記述に取り入れた
 - KURIeIGHT 氏の [Qiita 記事「『言語化のきっかけ』を言語化する」](https://qiita.com/KURIeIGHT/items/1d169d1a47cf27ddbc57)：小さな違和感を評価にせず1行で残し、繰り返しから規則や価値観を作る考え方を、文体プロファイルの材料集めに取り入れた
 - maudie 氏の [AIの言語と人間の言語](https://zenn.dev/maudie/articles/29b0e423423e46)、[AIの日本語は、文法的に間違っている](https://zenn.dev/maudie/articles/93020664b71913)、[AI共通語辞書をつくる](https://zenn.dev/maudie/articles/9206736907b49f)：生成原理の違いから見た癖の整理、文法の層の限界、条件付き命令文の書き方を、判定の考え方と限界の記述に取り入れた
+- カクヨムの[推奨タグ案内](https://kakuyomu.jp/info/entry/geneai_tag)、アルファポリスの[AI生成作品への対応](https://www.alphapolis.co.jp/topic/important/25)、AIBookCraftの[なろうAIルールまとめ](https://aibookcraft.app/ja/blog/narou-ai)、Textfallの[投稿サイトAI規約まとめ](https://note.com/textfall_app/n/n203365e4be18)：Web小説のAI利用作品の探し方、投稿サイトのAI表示、著作権の注意を [docs/web-novel-research.md](docs/web-novel-research.md) に整理した
 
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は [docs/research.md](docs/research.md) にまとめている。

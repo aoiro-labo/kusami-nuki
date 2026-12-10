@@ -226,6 +226,19 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("本当？ そうだ。\n")]
         self.assertNotIn("疑問符・感嘆符の後の空白", kinds)
 
+    def test_emotion_explanation_is_flagged(self):
+        kinds = [f["kind"] for f in lint("彼は怒りと悲しみが入り混じった感情を抱いていた。\n")]
+        self.assertIn("心理の説明", kinds)
+
+    def test_pronoun_density_is_flagged(self):
+        metrics = detect("彼は歩いた。" * 20)
+        self.assertGreaterEqual(metrics["主語の明示/1000字"], 8)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
+    def test_summary_cliche_is_flagged(self):
+        kinds = [f["kind"] for f in lint("こうして新たな一歩を踏み出すことになった。\n")]
+        self.assertIn("まとめの定型", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
