@@ -16,8 +16,8 @@
     "detect_categories": 5
   },
   "docs/research.md": {
-    "lint": 23,
-    "detect_categories": 3
+    "lint": 25,
+    "detect_categories": 5
   },
   "docs/style-profile-prompt.md": {
     "lint": 13,

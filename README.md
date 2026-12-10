@@ -2,7 +2,7 @@
 
 日本語の文章の校閲・推敲で「AI臭さ・キモさ・不要さ」を判定するための指標と、書き手のツッコミや本音を残したまま直すための削り方の上限をまとめた Agent Skill です。
 
-## これは何？
+## これは何か
 
 AIに校閲させると、語彙や読点は整うのに、読み手が本能的に感じる「なんかキモい」が残ることがあります。このスキルはその違和感の正体を、言い回しの型だけでなく**構造・配置・順番**にまで広げて判定する指標集です。
 
@@ -10,7 +10,7 @@ AIに校閲させると、語彙や読点は整うのに、読み手が本能的
 
 主に、書き手のツッコミや本音が残る日本語の文章（ブログ記事・調査記事など）を対象としています。使い方は Claude Code、Codex、Cursor などの AI コーディング／エージェント環境に読み込ませる形です。
 
-## 背景と課題
+## 背景
 
 AI生成・AI校閲の文章には、たとえば次のような形が残ります。
 
@@ -32,7 +32,7 @@ AI生成・AI校閲の文章には、たとえば次のような形が残りま�
 
 学術的な背景（語用論、処理流暢性、ジャンル、評価方法）は [docs/research.md](docs/research.md) にまとめています。
 
-## 本スキルのアプローチ
+## 判定の考え方
 
 ### 判定指標
 
@@ -53,7 +53,7 @@ AI生成・AI校閲の文章には、たとえば次のような形が残りま�
 
 詳細は [skills/kusami-nuki/SKILL.md](skills/kusami-nuki/SKILL.md) を参照してください。
 
-## Before → After 例
+## 校閲の前後例
 
 検証用にAIが生成したサンプル文へ、このスキルを適用した例です。未適用（生成したまま）と適用後の全文を並べています。サンプル文は実在のサービスについての記述ではありません。同じものが [evals/case-04-before.md](evals/case-04-before.md) と [evals/case-04-after.md](evals/case-04-after.md) にもあり、検出箇所のチェックポイントは evals/case-04-expected.md にあります。
 
@@ -190,26 +190,26 @@ Aの基盤は2015年の設計のままで、当時から形式が変わってい
 
 ## インストール
 
-### 1. `npx skills add`（推奨）
+### 1. `npx skills add` で入れる
 
 ```
 npx skills add aoiro-labo/kusami-nuki
 ```
 
-### 2. `gh skill install`
+### 2. `gh skill install` で入れる
 
 ```
 gh skill install aoiro-labo/kusami-nuki kusami-nuki
 ```
 
-### 3. Claude Code プラグイン
+### 3. Claude Code のプラグインとして入れる
 
 ```
 /plugin marketplace add aoiro-labo/kusami-nuki
 /plugin install kusami-nuki@kusami-nuki
 ```
 
-### 4. 手動コピー
+### 4. 手動でコピーする
 
 `skills/kusami-nuki/` フォルダを使用するエージェントのスキル配置先へコピーしてください。
 
@@ -301,7 +301,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 
 開発の進め方と、yomiyasu から取り入れた考え方は [docs/development.md](docs/development.md) にまとめている。
 
-## 謝辞・参考文献
+## 謝辞
 
 参考にした記事・リポジトリは [CREDITS.md](CREDITS.md) にまとめています。
 
