@@ -224,7 +224,8 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 │           ├── kusami_check.py  校閲前後の照合（数値・固有名詞・禁止語。--record-dir で照合の控えを残せる）
 │           ├── kusami_detect.py 検出（文末・空行・反復などの数値と候補）
 │           ├── kusami_diff.py   校閲前後の段落単位の差分の要約
-│           └── kusami_lint.py   行番号つきの候補一覧
+│           ├── kusami_lint.py   行番号つきの候補一覧
+│           └── kusami_corpus.py コーパス比較（言い回しの既視感率と、ありふれた文の候補）
 ├── evals/                   検証ケース（Before と期待値）
 ├── docs/
 │   └── limitations.md       限界の詳細

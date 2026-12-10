@@ -2,7 +2,7 @@
 name: kusami-nuki
 description: 日本語の記事・報告・告知文などの校閲で「AI臭さ・キモさ・不要さ」を判定し、書き手のツッコミや本音を残したまま直すためのスキル。記事や文章の校閲・推敲・臭み抜きをはっきり頼まれたときに使う。名前を出さずに文章を書かせる依頼、コード、設定ファイル、コミットメッセージの作成では使わない。文体プロファイルがある場合はそれを優先する。
 license: MIT
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_corpus.py *)
 metadata:
   version: "2.0.0"
 ---
@@ -56,7 +56,7 @@ metadata:
 | 体裁の一律さ（空行・括弧・三点リーダー・鉤括弧） | 空行率×段落長、括弧と鉤括弧と三点リーダーの密度 | 置き場と密度を直す |
 | リズムの均質化 | 文長CVの低さ、隣接文長差の小ささ、1文あたり読点の型化 | 文の統合と分割でばらつきを戻す |
 | 温度の均一さ | 感嘆符・誇張語彙の分布、段落の働きの均一さ（読み） | 段落の働きを見て落とす |
-| 予測可能性（読み） | 各文が場面から予想できる内容に留まり、新しい情報が薄い箇所の連続 | 直すより先に指摘する。情報の追加は書き手の仕事 |
+| 予測可能性 | 言い回しの既視感率は `scripts/kusami_corpus.py` でコーパスと比較できる。各文が場面から予想できる内容に留まるかは読みの層 | 直すより先に指摘する。情報の追加は書き手の仕事 |
 | 記法の混入と取り違え | `**`、行末のバックスラッシュ、ルビに反映されない括弧 | 除去と記法の統一 |
 
 候補カテゴリ数は疑いの強さの目安で、判定そのものではない。実測では、キモさが確認された原文が11カテゴリ、校閲後は4カテゴリまで下がった一方、通常の小説にも1〜5カテゴリ出る。1カテゴリだけ大きく出ている場合は、その書き手の流儀である可能性を先に見る（読み仮名を括弧で統一している文章の括弧密度など）。抽出方法でも数値は動く（Markdown変換を経た本文では `**` やバックスラッシュが混入して見える）。
