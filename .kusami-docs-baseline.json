@@ -12,7 +12,7 @@
     "detect_categories": 2
   },
   "docs/limitations.md": {
-    "lint": 24,
+    "lint": 25,
     "detect_categories": 7
   },
   "docs/research.md": {
@@ -24,8 +24,8 @@
     "detect_categories": 5
   },
   "docs/web-novel-research.md": {
-    "lint": 28,
-    "detect_categories": 8
+    "lint": 48,
+    "detect_categories": 6
   },
   "evals/ab/README.md": {
     "lint": 10,
@@ -48,7 +48,7 @@
     "detect_categories": 10
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 260,
+    "lint": 263,
     "detect_categories": 11
   }
 }

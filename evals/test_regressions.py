@@ -239,6 +239,30 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("こうして新たな一歩を踏み出すことになった。\n")]
         self.assertIn("まとめの定型", kinds)
 
+    def test_summary_cliche_with_new_story_is_flagged(self):
+        kinds = [f["kind"] for f in lint("新しい物語を刻み始めた。\n")]
+        self.assertIn("まとめの定型", kinds)
+
+    def test_explanatory_ending_is_flagged(self):
+        kinds = [f["kind"] for f in lint("突然、招待状に変わったのである。\n")]
+        self.assertIn("文末の説明調", kinds)
+
+    def test_simile_cliche_is_flagged(self):
+        kinds = [f["kind"] for f in lint("本棚が迷路のように並んでいる。\n")]
+        self.assertIn("比喩の定型", kinds)
+
+    def test_metaphor_verb_in_ending_is_flagged(self):
+        kinds = [f["kind"] for f in lint("日常に新しい物語を刻み始めた。\n")]
+        self.assertIn("比喩動詞", kinds)
+
+    def test_moral_ending_is_flagged(self):
+        kinds = [f["kind"] for f in lint("明日が必ず来るとは限らない。だからこそ、今日のうちに伝えておこうと思った。\n")]
+        self.assertIn("教訓の定型", kinds)
+
+    def test_bold_heading_is_flagged(self):
+        kinds = [f["kind"] for f in lint("### **午後七時の忘れ物**\n")]
+        self.assertIn("見出し内の太字", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

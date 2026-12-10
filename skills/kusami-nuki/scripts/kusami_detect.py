@@ -285,7 +285,7 @@ def analyze(text: str) -> dict:
         "三点リーダー/1000字": round(1000 * joined.count("…") / max(n_chars, 1), 1),
         "括弧補足/1000字": round(1000 * len(re.findall(r"（[^（）]{1,40}）", joined)) / max(n_chars, 1), 1),
         "隣接文長差": round(statistics.mean([abs(a - b) for a, b in zip(sent_lens, sent_lens[1:])]) if len(sent_lens) > 1 else 0, 1),
-        "定型表現/1000字": round(1000 * len(re.findall(r"思わず|息を呑|目を見開|背筋|静寂|のだった|というものだ|他ならない|紛れもなく|言葉を失|かけがえのない|忘れられない", joined)) / max(n_chars, 1), 1),
+        "定型表現/1000字": round(1000 * len(re.findall(r"思わず|息を呑|目を見開|背筋|静寂|のだった|というものだ|他ならない|紛れもなく|言葉を失|かけがえのない|忘れられない|のである|かのように|迷路のように", joined)) / max(n_chars, 1), 1),
         "1文あたり読点": round(joined.count("、") / max(n_sents, 1), 2),
         "事務文書系の語彙/1000字": round(1000 * len(re.findall(r"記録|調査レポート|調査|レポート|議事録|企画書|報告書|徹底解説|確認|検証|照合|精査|突き合わせ", joined)) / max(n_chars, 1), 1),
         "断片の着地": len([x for x in sents if re.search(r"(向け|調べ|下|どうぞ)。$", x.strip())]),
