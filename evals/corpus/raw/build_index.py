@@ -181,6 +181,19 @@ EXAMPLE_META = [
         "notes": "記事・SNSの型の検出を確認するための作例",
     },
     {
+        "item_id": "essay-thin",
+        "model": "synthetic-example",
+        "generator": "handwritten-example",
+        "genre": "エッセイ",
+        "subgenre": "随想",
+        "style": "です・ます",
+        "tone": "穏やか",
+        "tendency": ["一文段落", "一般論", "ぼかしの締め"],
+        "target": "200",
+        "prompt": "検出確認用の作例。実在の記事ではない",
+        "notes": "型は少ないが中身も薄い作例",
+    },
+    {
         "item_id": "article-howto",
         "model": "synthetic-example",
         "generator": "handwritten-example",
@@ -194,6 +207,17 @@ EXAMPLE_META = [
         "notes": "記事の型の検出を確認するための作例",
     },
 ]
+
+
+# 型の密度と中身の具体さで分けた目安。判定の正解ではない。
+OBVIOUS = {
+    "sns-promo", "article-howto", "essay-reflection", "blog-opinion-long",
+    "story-kishotenketsu-claude", "tweet-thread", "blog-year-long",
+}
+SUBTLE = {
+    "minutes-telegraphic", "poem-free", "report-migration", "news-brief",
+    "faq-product", "review-honest", "tech-explainer", "novel-quiet-short", "essay-thin",
+}
 
 
 def make_item(item_id, genre, subgenre, style, tone, tendency, target, prompt, notes,
@@ -223,6 +247,11 @@ def make_item(item_id, genre, subgenre, style, tone, tendency, target, prompt, n
         "created_at": created,
         "prompt": prompt,
         "notes": notes,
+        "slop_class": (
+            "obvious" if item_id in OBVIOUS
+            else "subtle" if item_id in SUBTLE
+            else "middle"
+        ),
     }
 
 

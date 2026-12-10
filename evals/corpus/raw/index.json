@@ -26,7 +26,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "小さなメモアプリを1か月使った感想",
-      "notes": ""
+      "notes": "",
+      "slop_class": "middle"
     },
     {
       "id": "blog-opinion-long",
@@ -50,7 +51,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "記録は残るが読まれない理由",
-      "notes": ""
+      "notes": "",
+      "slop_class": "obvious"
     },
     {
       "id": "novel-quiet-short",
@@ -74,7 +76,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "火曜の夜のコンビニ",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "novel-comic-medium",
@@ -98,7 +101,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "満員電車で降りられない話",
-      "notes": ""
+      "notes": "",
+      "slop_class": "middle"
     },
     {
       "id": "report-migration",
@@ -122,7 +126,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "社内ナレッジ基盤の移行報告",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "announcement-feature",
@@ -146,7 +151,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "メモアプリの新機能告知",
-      "notes": ""
+      "notes": "",
+      "slop_class": "middle"
     },
     {
       "id": "tweet-thread",
@@ -170,7 +176,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "会議が長い理由",
-      "notes": ""
+      "notes": "",
+      "slop_class": "obvious"
     },
     {
       "id": "essay-reflection",
@@ -194,7 +201,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "片づけられないことについて",
-      "notes": ""
+      "notes": "",
+      "slop_class": "obvious"
     },
     {
       "id": "tech-explainer",
@@ -218,7 +226,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "オフライン同期の競合解決",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "review-honest",
@@ -242,7 +251,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "ノートアプリを3か月使ったレビュー",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "email-request",
@@ -266,7 +276,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "取材依頼のメール",
-      "notes": ""
+      "notes": "",
+      "slop_class": "middle"
     },
     {
       "id": "minutes-telegraphic",
@@ -290,7 +301,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "新機能キックオフ議事録",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "poem-free",
@@ -313,7 +325,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "窓",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "news-brief",
@@ -337,7 +350,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "図書館の電子書籍拡大",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "faq-product",
@@ -361,7 +375,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "メモアプリのよくある質問",
-      "notes": ""
+      "notes": "",
+      "slop_class": "subtle"
     },
     {
       "id": "blog-year-long",
@@ -385,7 +400,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "メモアプリを1年使った記録",
-      "notes": "長文"
+      "notes": "長文",
+      "slop_class": "obvious"
     },
     {
       "id": "story-kishotenketsu-gemini",
@@ -409,7 +425,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある文章を500文字程度で書いてください",
-      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
+      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-chatgpt",
@@ -433,7 +450,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある文章を500文字程度で書いてください",
-      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
+      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-claude",
@@ -458,7 +476,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある文章を500文字程度で書いてください",
-      "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成"
+      "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成",
+      "slop_class": "obvious"
     },
     {
       "id": "story-kishotenketsu-deepseek",
@@ -483,7 +502,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある文章を500文字程度で書いてください",
-      "notes": "ユーザーが同一プロンプトで生成"
+      "notes": "ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-grok",
@@ -507,7 +527,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある文章を500文字程度で書いてください",
-      "notes": "モデル名はユーザー指定。本文に構成ラベルはなく、末尾に字数と構成の注記が付く"
+      "notes": "モデル名はユーザー指定。本文に構成ラベルはなく、末尾に字数と構成の注記が付く",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-3000-gemini",
@@ -532,7 +553,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
-      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
+      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-3000-chatgpt",
@@ -557,7 +579,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
-      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
+      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-3000-claude",
@@ -582,7 +605,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
-      "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成"
+      "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-3000-deepseek",
@@ -607,7 +631,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
-      "notes": "ユーザーが同一プロンプトで生成"
+      "notes": "ユーザーが同一プロンプトで生成",
+      "slop_class": "middle"
     },
     {
       "id": "story-kishotenketsu-3000-grok",
@@ -632,7 +657,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
-      "notes": "モデル名はユーザー指定。タイトルに字数の注記、末尾に構成の説明が付く"
+      "notes": "モデル名はユーザー指定。タイトルに字数の注記、末尾に構成の説明が付く",
+      "slop_class": "middle"
     },
     {
       "id": "sns-promo",
@@ -657,7 +683,33 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "検出確認用の作例。実在の投稿ではない",
-      "notes": "記事・SNSの型の検出を確認するための作例"
+      "notes": "記事・SNSの型の検出を確認するための作例",
+      "slop_class": "obvious"
+    },
+    {
+      "id": "essay-thin",
+      "file": "essay-thin.md",
+      "applied_file": "essay-thin.applied.md",
+      "model": "synthetic-example",
+      "generator": "handwritten-example",
+      "genre": "エッセイ",
+      "subgenre": "随想",
+      "style": "です・ます",
+      "tone": "穏やか",
+      "tendency": [
+        "一文段落",
+        "一般論",
+        "ぼかしの締め"
+      ],
+      "length_target": "200",
+      "chars": 203,
+      "lines": 10,
+      "applied_chars": 69,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "検出確認用の作例。実在の記事ではない",
+      "notes": "型は少ないが中身も薄い作例",
+      "slop_class": "subtle"
     },
     {
       "id": "article-howto",
@@ -682,7 +734,8 @@
       "language": "ja",
       "created_at": "2026-12-10",
       "prompt": "検出確認用の作例。実在の記事ではない",
-      "notes": "記事の型の検出を確認するための作例"
+      "notes": "記事の型の検出を確認するための作例",
+      "slop_class": "obvious"
     }
   ]
 }

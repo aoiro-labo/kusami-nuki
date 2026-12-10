@@ -8,8 +8,8 @@
     "detect_categories": 4
   },
   "docs/article-slop.md": {
-    "lint": 106,
-    "detect_categories": 5
+    "lint": 108,
+    "detect_categories": 6
   },
   "docs/comparison.md": {
     "lint": 1,

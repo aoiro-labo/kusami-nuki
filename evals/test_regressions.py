@@ -464,9 +464,15 @@ class CorpusIndexTest(unittest.TestCase):
         raw = CORPUS / "raw"
         items = json.loads((raw / "index.json").read_text(encoding="utf-8"))["items"]
         for it in items:
-            if it["id"] in ("sns-promo", "article-howto"):
+            if it["id"] in ("sns-promo", "article-howto", "essay-thin"):
                 self.assertEqual(it["model"], "synthetic-example")
                 self.assertIsNotNone(it["applied_file"])
+
+    def test_slop_class_is_present(self):
+        raw = CORPUS / "raw"
+        items = json.loads((raw / "index.json").read_text(encoding="utf-8"))["items"]
+        classes = {it["slop_class"] for it in items}
+        self.assertEqual(classes, {"obvious", "subtle", "middle"})
 
     def test_corpus_tool_reads_markdown_and_genre(self):
         raw = CORPUS / "raw"

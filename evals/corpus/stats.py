@@ -36,7 +36,7 @@ def main() -> int:
     applied = [it for it in items if it["applied_file"]]
     print(f"raw: {len(items)}本 / {total_chars:,}字 / applied: {len(applied)}本")
 
-    for key in ("genre", "model", "style"):
+    for key in ("genre", "model", "style", "slop_class"):
         counts = collections.Counter(it[key] for it in items)
         print(f"\n{key}:")
         for name, n in counts.most_common():
