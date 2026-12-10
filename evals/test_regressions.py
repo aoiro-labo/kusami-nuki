@@ -321,6 +321,10 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("時間に追われていたのは、私のほうだった。\n")]
         self.assertIn("反転の断定", kinds)
 
+    def test_quiet_ending_is_flagged(self):
+        kinds = [f["kind"] for f in lint("それでいい、と思う。ただ、戸は開けておこう。誰かが来るかもしれないから。\n")]
+        self.assertIn("静かな結び", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
