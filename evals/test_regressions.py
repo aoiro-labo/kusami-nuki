@@ -404,6 +404,24 @@ class WebNovelConventionTest(unittest.TestCase):
         self.assertIn("釣り見出し", kinds)
 
 
+class NonCommercialSlopTest(unittest.TestCase):
+    def test_article_points_preview_is_flagged(self):
+        kinds = [f["kind"] for f in lint("この記事のポイント\n\n- 要点です。\n")]
+        self.assertIn("構成の予告", kinds)
+
+    def test_fiction_case_is_flagged(self):
+        kinds = [f["kind"] for f in lint("【事例（フィクション）】30代のAさんは悩んでいました。\n")]
+        self.assertIn("フィクション事例", kinds)
+
+    def test_emoji_heading_is_flagged(self):
+        kinds = [f["kind"] for f in lint("## ✅まとめ\n\n本文です。\n")]
+        self.assertIn("絵文字見出し", kinds)
+
+    def test_plain_heading_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("## まとめ\n\n本文です。\n")]
+        self.assertNotIn("絵文字見出し", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
