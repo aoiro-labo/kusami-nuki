@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -40,22 +41,62 @@ def fill_list(items: list, values: dict) -> list[str]:
     return [fill(item, values) for item in items]
 
 
+def resolve_command(cmd: list[str]) -> list[str]:
+    exe = shutil.which(cmd[0])
+    if exe is None:
+        raise SystemExit(
+            f"実行ファイルが見つかりません: {cmd[0]}\n"
+            "pipeline の generate_command / apply_command を、環境にあるコマンドに変えてください。"
+        )
+    resolved = [exe, *cmd[1:]]
+    # Windows の .cmd / .bat は CreateProcess で直接起動できないため cmd /c を挟む
+    if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+        resolved = [
+            os.environ.get("COMSPEC", "cmd.exe"),
+            "/d",
+            "/s",
+            "/c",
+            subprocess.list2cmdline(resolved),
+        ]
+    return resolved
+
+
 def run_command(cmd: list[str], stdin: str | None = None) -> str:
     if not cmd:
         raise SystemExit("コマンドが空です")
-    r = subprocess.run(
-        cmd,
-        input=stdin,
-        stdin=subprocess.DEVNULL if stdin is None else None,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        env=ENV,
-    )
+    resolved = resolve_command(cmd)
+    try:
+        r = subprocess.run(
+            resolved,
+            input=stdin,
+            stdin=subprocess.DEVNULL if stdin is None else None,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=ENV,
+        )
+    except OSError as error:
+        raise SystemExit(f"コマンドを起動できません: {cmd[0]}（{error}）") from error
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         raise SystemExit(f"コマンドが失敗しました（終了コード {r.returncode}）: {cmd[0]}")
     return r.stdout
+
+
+def validate_config(cfg: dict) -> None:
+    for key in ("generate_command", "apply_command"):
+        cmd = cfg.get(key) or []
+        if cmd and shutil.which(cmd[0]) is None:
+            raise SystemExit(
+                f"{key} の実行ファイルが見つかりません: {cmd[0]}\n"
+                "pipeline.example.json をコピーし、環境にあるコマンドへ変えてください。"
+            )
+    models = cfg.get("models") or []
+    if models and all(model in ("model-a", "model-b") for model in models):
+        raise SystemExit(
+            "models がサンプルのままです。pipeline.example.json をコピーして、"
+            "実際のモデル名に変えてください。"
+        )
 
 
 def clean(text: str) -> str:
@@ -249,6 +290,10 @@ def main() -> int:
         write_report(cfg)
         return 0
 
+    if not args.no_generate:
+        validate_config({"generate_command": cfg.get("generate_command"), "models": cfg.get("models")})
+    if not args.no_apply:
+        validate_config({"apply_command": cfg.get("apply_command")})
     if not args.no_generate:
         generate(cfg, args.force)
     if not args.no_apply:

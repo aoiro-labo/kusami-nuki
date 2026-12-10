@@ -1,5 +1,5 @@
 {
-  "models": ["model-a", "model-b"],
+  "models": ["opencode-go/deepseek-v4.1-flash", "opencode-go/qwen3.8-flash"],
   "cases": [
     {
       "id": "blog-short",

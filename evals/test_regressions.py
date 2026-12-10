@@ -92,6 +92,20 @@ class NearRepeatTest(unittest.TestCase):
 CORPUS = ROOT / "evals/corpus"
 
 
+class YomiyasuLayerTest(unittest.TestCase):
+    def test_metaphor_verb_is_flagged(self):
+        kinds = [f["kind"] for f in lint("仕様が静かに壊れる。\n")]
+        self.assertIn("比喩動詞", kinds)
+
+    def test_physical_break_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("時計が壊れた。\n")]
+        self.assertNotIn("比喩動詞", kinds)
+
+    def test_translationese_is_flagged(self):
+        kinds = [f["kind"] for f in lint("検討することが可能です。\n")]
+        self.assertIn("直訳調", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md"):
