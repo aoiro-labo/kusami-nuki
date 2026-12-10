@@ -24,7 +24,7 @@
     "detect_categories": 5
   },
   "docs/web-novel-research.md": {
-    "lint": 83,
+    "lint": 84,
     "detect_categories": 7
   },
   "evals/ab/README.md": {
@@ -48,7 +48,7 @@
     "detect_categories": 10
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 267,
+    "lint": 268,
     "detect_categories": 12
   }
 }

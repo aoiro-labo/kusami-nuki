@@ -304,6 +304,11 @@ class WebNovelConventionTest(unittest.TestCase):
         self.assertGreaterEqual(metrics["定番の小道具"], 5)
         self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
 
+    def test_short_line_blank_format_is_flagged(self):
+        metrics = detect("一文。\n\n二文。\n\n三文。\n\n四文。\n\n五文。\n")
+        self.assertGreaterEqual(metrics["一文段落の比率%"], 70)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

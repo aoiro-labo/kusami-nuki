@@ -217,6 +217,7 @@ def analyze(text: str) -> dict:
     list_ratio = len(_items) / max(prose_lines, 1)
     bold_spans = len(re.findall(r"\*\*[^*]+\*\*", joined))
     katakana_runs = len(re.findall(r"[ァ-ヴー]{4,}", joined))
+    one_sent_paras = sum(1 for p in paras if len(split_sentences(p)) <= 1)
     repeat_runs = 0
     for para in paras:
         end_groups = []
@@ -253,6 +254,7 @@ def analyze(text: str) -> dict:
     return {
         "段落数": len(paras),
         "文数": n_sents,
+        "一文段落の比率%": round(100 * one_sent_paras / max(len(paras), 1), 1),
         "文長CV": round(cv, 2),
         "文長バースト性": round(burstiness, 2),
         "段落長CV": round(para_cv, 2),
@@ -327,6 +329,7 @@ def analyze(text: str) -> dict:
 # 率ではなく密度と連続で見る項目が多いのは、短文では率が同じでも密度が上がるため。
 THRESHOLDS = {
     "空行率%": (">=45 かつ 平均段落長<25 なら過剰候補", lambda v, r: v >= 45 and r["平均段落長"] < 25),
+    "一文段落の比率%": (">=70% かつ平均文長<=25字・空行率>=45% は短文・空行型の候補", lambda v, r: v >= 70 and r["平均文長"] <= 25 and r["空行率%"] >= 45),
     "た終わり密度/1000字": (">=13 で文末の単調さと合わせて確認", lambda v, r: v >= 13),
     "た最大連続": (">=4 は候補（場面・段落単位で数え直す）", lambda v, r: v >= 4),
     "た3連続以上の箇所": (">=3 は候補", lambda v, r: v >= 3),
