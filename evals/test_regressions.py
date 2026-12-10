@@ -337,6 +337,14 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("起は、空の鞄で順路を歩く青木。承は、母の手紙。転は、未配達。結は、余白。\n")]
         self.assertIn("本文外の注記", kinds)
 
+    def test_narrative_explanation_ending_is_flagged(self):
+        kinds = [f["kind"] for f in lint("そうして今日も冬の一日が始まったのだった。\n")]
+        self.assertIn("文末の説明調", kinds)
+
+    def test_action_beat_variants_are_flagged(self):
+        kinds = [f["kind"] for f in lint("彼は深々と頭を下げ、小さく息を吐いた。\n")]
+        self.assertIn("動作の定型", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
