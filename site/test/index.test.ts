@@ -11,5 +11,5 @@ it("returns health", async () => {
 it("serves the A/B page", async () => {
 	const response = await exports.default.fetch("https://example.com/");
 	expect(response.status).toBe(200);
-	expect(await response.text()).toContain("文章の A/B 比較");
+	expect(await response.text()).toContain("臭み抜き A/B");
 });

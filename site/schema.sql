@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS votes (
   position TEXT NOT NULL,
   label TEXT NOT NULL,
   reason TEXT NOT NULL DEFAULT '',
+  other_reason TEXT NOT NULL DEFAULT '',
   tags TEXT NOT NULL DEFAULT '[]',
   ip_hash TEXT NOT NULL,
   country TEXT NOT NULL DEFAULT ''

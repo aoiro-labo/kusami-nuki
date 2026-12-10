@@ -4,13 +4,24 @@
 
 デモ: <https://aoiro-labo.com/kusami-ab/>
 
+A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) の A/B 比較ツール（MIT）。文言・レイアウト・実装は独自です。詳細は [CREDITS.md](../CREDITS.md)。
+
+## 画面
+
+- 左右はランダムです。元の版名は記録後に表示します。
+- A と B で違う文字は色付きで表示します。「差分を色付け」で切り替えられます。
+- 理由は「選んだ側がよい理由」と「選ばなかった側がダメな理由」の2つを書けます。
+- タグは固定の候補に加えて、自由入力で追加できます。
+- 左の `問01`… は回答状況です。押すとそのペアに戻れます。
+
 ## 構成
 
-- `src/index.ts`: ページ、`/api/pairs`、`/api/vote`、`/api/summary`
+- `src/index.ts`: ページ、管理画面、`/api/pairs`、`/api/vote`、`/api/summary`、`/api/admin/generate`
 - `src/pairs.ts`: 埋め込んだペアと差分の範囲（`build_pairs.py` の生成物）
 - `schema.sql`: D1 のテーブル
 - `cloudflare.config.ts`: Worker、D1、Turnstile、秘密値の設定
 - `build_pairs.py`: ペアの再生成
+- `generate_pairs.py`: OpenAI 互換 API で生成し、kusami-nuki を適用する
 
 ## デプロイ
 
@@ -24,6 +35,12 @@ cf d1 create kusami-ab
 
 # schema.sql を流す。DATABASE_ID は cf d1 create の出力
 cf d1 raw "$DATABASE_ID" --sql "$(cat schema.sql)"
+```
+
+既存の D1 に `other_reason` 列がない場合は、次を流します。
+
+```sql
+ALTER TABLE votes ADD COLUMN other_reason TEXT NOT NULL DEFAULT '';
 ```
 
 Turnstile を使う場合は、ウィジェットを作って site key と secret を控えます。
@@ -84,6 +101,29 @@ curl -H "Authorization: Bearer $ADMIN_TOKEN" https://<ホスト>/api/summary
 ```
 
 返るのは、全体の A/B/引き分け、位置の偏り、ペア別、タグの回数です。点数や合否は出しません。
+
+## 管理画面
+
+`https://aoiro-labo.com/kusami-ab/admin` に `ADMIN_TOKEN` を入れると、集計と生成の起動ができます。
+
+- 集計: `/api/summary` を `Authorization: Bearer <ADMIN_TOKEN>` で読む
+- 生成: `POST /api/admin/generate` が GitHub Actions の `generate-pairs.yml` を起動する
+
+Worker の環境:
+
+- `GITHUB_REPO`（例: `aoiro-labo/kusami-nuki`）
+- `GITHUB_WORKFLOW`（既定: `generate-pairs.yml`）
+- `GITHUB_TOKEN`（Actions: write を持つ fine-grained PAT。Worker の secret）
+
+GitHub の Secrets:
+
+- `MODEL_API_BASE`（OpenAI 互換 API のベース。空なら OpenAI）
+- `MODEL_API_KEY`
+- `CLOUDFLARE_API_TOKEN`（生成後にデプロイも行う場合）
+- `SESSION_SECRET`、`ADMIN_TOKEN`、`TURNSTILE_SECRET`
+- `KUSAMI_GITHUB_TOKEN`（Worker に入れる PAT）
+
+生成の流れ: 管理画面 → GitHub Actions → `site/generate_pairs.py` → `site/build_pairs.py` → `site/src/pairs.ts` をコミット → `cf deploy`。モデルの API キーは GitHub Secrets にだけ置きます。
 
 ## ローカル
 

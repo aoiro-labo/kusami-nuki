@@ -19,6 +19,11 @@
 - site/ に Cloudflare Workers + D1 + Turnstile のオンライン A/B を追加した。保存済みのペアを埋め込み、投票を D1 に保存する。Turnstile、IP ハッシュのレート制限、1セッション1ペア1票、Origin 確認を入れた。
 - site/build_pairs.py で evals/ab/pairs.example.json から src/pairs.ts を作る。
 - site/ を aoiro-labo.com/kusami-ab/ の route で公開した。triggers.fetch で既存ドメインの下に置き、/kusami-ab は /kusami-ab/ にリダイレクトする。Turnstile の domains に aoiro-labo.com を追加した。
+- A/B の記録に「選ばなかった側がダメな理由」を追加した。D1 は other_reason 列に保存し、管理画面の最近の理由にも出す。
+- タグは固定の候補に加えて、自由入力で追加できるようにした。
+- Turnstile のトークンを投票ごとにリセットし、次のペアで認証を取り直すようにした。
+- 管理画面 /admin を追加した。集計の表示と、GitHub Actions の generate-pairs.yml の起動ができる。
+- A/B 画面の文言とレイアウトを独自化し、CREDITS.md に yomiyasu へのクレジットを明記した。
 - GitHub Actions に site のテストとビルドを追加した。
 - SKILL.md の metadata.version が 2.0.0 のままだったのを 2.37.0 に合わせた。
 

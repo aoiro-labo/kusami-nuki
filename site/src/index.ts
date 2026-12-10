@@ -7,6 +7,9 @@ type Env = {
 	SESSION_SECRET?: string;
 	ADMIN_TOKEN?: string;
 	ALLOWED_ORIGIN?: string;
+	GITHUB_TOKEN?: string;
+	GITHUB_REPO?: string;
+	GITHUB_WORKFLOW?: string;
 };
 
 type Choice = "left" | "right" | "tie";
@@ -86,7 +89,16 @@ async function rateLimited(env: Env, ipHash: string): Promise<boolean> {
 	return Number(row?.count ?? 1) > RATE_LIMIT;
 }
 
-function summary(rows: Array<{ pair_id: string; position: string; label: string; tags: string; reason: string }>) {
+function summary(
+	rows: Array<{
+		pair_id: string;
+		position: string;
+		label: string;
+		tags: string;
+		reason: string;
+		other_reason: string;
+	}>,
+) {
 	const labels: Record<string, number> = {};
 	const positions: Record<string, number> = {};
 	const byPair: Record<string, Record<string, number>> = {};
@@ -103,7 +115,15 @@ function summary(rows: Array<{ pair_id: string; position: string; label: string;
 			// 壊れたタグは無視する
 		}
 	}
-	return { total: rows.length, labels, positions, byPair, tags };
+	const recent = rows.slice(0, 20).map((row) => ({
+		pair_id: row.pair_id,
+		label: row.label,
+		position: row.position,
+		reason: row.reason,
+		other_reason: row.other_reason,
+		tags: row.tags,
+	}));
+	return { total: rows.length, labels, positions, byPair, tags, recent };
 }
 
 function pageCount(pairs: Pair[]): number {
@@ -115,7 +135,7 @@ const HTML = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文章の A/B 比較</title>
+<title>臭み抜き A/B</title>
 <style>
   :root {
     --bg: #f7f6f2; --card: #ffffff; --ink: #25231f; --muted: #777167;
@@ -170,9 +190,14 @@ const HTML = String.raw`<!doctype html>
   .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
           border-radius: 999px; padding: .3rem .7rem; font-size: .85rem; cursor: pointer; }
   .chip.on { border-color: var(--accent); background: var(--accent-weak); }
-  textarea { width: 100%; min-height: 76px; resize: vertical; padding: .6rem .7rem;
+  textarea { width: 100%; min-height: 70px; resize: vertical; padding: .6rem .7rem;
              border: 1px solid var(--line); border-radius: 8px; background: var(--card);
              color: var(--ink); font: inherit; }
+  .field-label { color: var(--muted); font-size: .8rem; margin: .7rem 0 .2rem; }
+  .custom-tag { display: flex; gap: .4rem; margin: .3rem 0 .6rem; }
+  .custom-tag input { flex: 1; padding: .4rem .6rem; border: 1px solid var(--line);
+                      border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+  .custom-tag button { padding: .35rem .7rem; }
   .actions { display: flex; gap: .7rem; align-items: center; margin-top: .7rem; flex-wrap: wrap; }
   .check { color: var(--muted); font-size: .85rem; display: flex; align-items: center; gap: .35rem; }
   button { border: 0; border-radius: 8px; padding: .55rem 1rem; font: inherit;
@@ -180,6 +205,8 @@ const HTML = String.raw`<!doctype html>
   button:disabled { opacity: .4; cursor: default; }
   button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
   footer { min-height: 2.5rem; padding: .6rem 0 0; color: var(--muted); font-size: .9rem; }
+  .credit { color: var(--muted); font-size: .75rem; margin: 1rem 0 0; }
+  .credit a { color: inherit; }
   .done { padding: 1rem 0; }
   .done h1 { font-size: 1.15rem; }
   .turnstile { margin-top: .7rem; }
@@ -188,34 +215,48 @@ const HTML = String.raw`<!doctype html>
 <body>
 <header>
   <div class="title">
-    <strong>文章の A/B 比較</strong>
-    <span class="sub">版名を伏せたまま、違う箇所を見比べます。</span>
+    <strong>臭み抜き A/B</strong>
+    <span class="sub">2つの文を読み比べ、良いほうと理由を記録します。版名は回答後に開示します。</span>
   </div>
   <div><span id="progress"></span></div>
 </header>
 <div class="shell">
   <aside class="side">
     <div id="list"></div>
-    <p class="side-note">A/B の割り当ては、このセッションの中で固定です。回答は匿名で保存されます。</p>
+    <p class="side-note">左右の割り当てはこのセッションで固定です。回答は匿名で保存されます。</p>
   </aside>
   <div class="maincol">
     <p class="hint">左右はランダムです。どちらが元の A/B かは、記録するまで表示されません。1 / 2 / 3 キーでも選べます。</p>
     <main id="pairs"></main>
-    <p class="note">元の文字と改行をそのまま表示します。色付きの箇所が、A と B で違うところです。</p>
+    <p class="note">改行と文字をそのまま表示します。色付きの部分が、2つの文で異なる箇所です。</p>
     <section id="editor" hidden>
+      <p class="field-label">選んだ側がよい理由</p>
+      <textarea id="reason" placeholder="任意"></textarea>
+      <p class="field-label">選ばなかった側がダメな理由</p>
+      <textarea id="other-reason" placeholder="任意"></textarea>
+      <p class="field-label">タグ（よく使うもの。自由に追加できます）</p>
       <div class="tags" id="tags"></div>
-      <textarea id="reason" placeholder="なぜこちらがよいか（任意）"></textarea>
+      <div class="custom-tag">
+        <input id="custom-tag" placeholder="自分でタグを追加">
+        <button id="add-tag" type="button" class="ghost">追加</button>
+      </div>
       <div class="turnstile" id="turnstile"></div>
       <div class="actions">
-        <label class="check"><input type="checkbox" id="show-diff" checked> 差分を強調</label>
-        <button id="submit" disabled>記録して次へ</button>
-        <button id="skip" class="ghost">スキップ</button>
+        <label class="check"><input type="checkbox" id="show-diff" checked> 差分を色付け</label>
+        <button id="submit" disabled>この回答を記録</button>
+        <button id="skip" class="ghost">後で</button>
       </div>
     </section>
     <footer id="status"></footer>
+    <p class="credit">UI の着想: <a href="https://github.com/nanaism/yomiyasu">yomiyasu</a> の A/B 比較（MIT）。文言と実装は kusami-nuki 側で独自に作成。</p>
   </div>
 </div>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  window.onTurnstileLoad = function () {
+    if (window.kusamiMountTurnstile) window.kusamiMountTurnstile();
+  };
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=onTurnstileLoad" async defer></script>
 <script>
 const HAS_TURNSTILE = "__HAS_TURNSTILE__" === "1";
 const TURNSTILE_SITE_KEY = "__SITE_KEY__";
@@ -233,25 +274,31 @@ let index = 0;
 let choice = null;
 let started = Date.now();
 let turnstileToken = "";
+let turnstileWidget = null;
 const selectedTags = new Set();
 
 const $ = (id) => document.getElementById(id);
 function setStatus(text) { $("status").textContent = text || ""; }
 
 function mountTurnstile() {
-  if (!HAS_TURNSTILE || !TURNSTILE_SITE_KEY) return;
-  const holder = $("turnstile");
-  const widget = document.createElement("div");
-  widget.className = "cf-turnstile";
-  widget.dataset.sitekey = TURNSTILE_SITE_KEY;
-  widget.dataset.callback = "onTurnstile";
-  holder.appendChild(widget);
+  if (!HAS_TURNSTILE || !TURNSTILE_SITE_KEY || !window.turnstile || turnstileWidget !== null) return;
+  turnstileWidget = window.turnstile.render("#turnstile", {
+    sitekey: TURNSTILE_SITE_KEY,
+    callback: (token) => { turnstileToken = token; },
+    "expired-callback": () => { turnstileToken = ""; },
+    "error-callback": () => { turnstileToken = ""; },
+  });
 }
-window.onTurnstile = (token) => { turnstileToken = token; };
+window.kusamiMountTurnstile = mountTurnstile;
+
+function resetTurnstile() {
+  turnstileToken = "";
+  if (turnstileWidget !== null && window.turnstile) window.turnstile.reset(turnstileWidget);
+}
 
 function renderTags() {
   $("tags").textContent = "";
-  for (const tag of TAGS) {
+  for (const tag of Array.from(new Set([...TAGS, ...selectedTags]))) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (selectedTags.has(tag) ? " on" : "");
@@ -286,9 +333,9 @@ function renderList() {
     b.type = "button";
     b.className = "pill" + (answered[p.id] ? " answered" : "") + (i === index ? " current" : "");
     const name = document.createElement("span");
-    name.textContent = "P" + String(i + 1).padStart(2, "0");
+    name.textContent = "問" + String(i + 1).padStart(2, "0");
     const state = document.createElement("span");
-    state.textContent = answered[p.id] ? "回答済み" : "";
+    state.textContent = answered[p.id] ? "済" : "";
     b.append(name, state);
     b.addEventListener("click", () => { index = i; render(); });
     list.appendChild(b);
@@ -309,9 +356,12 @@ function render() {
   selectedTags.clear();
   renderTags();
   $("reason").value = "";
+  $("other-reason").value = "";
+  $("custom-tag").value = "";
   $("submit").disabled = true;
   choice = null;
   started = Date.now();
+  resetTurnstile();
   renderList();
 
   if (index >= pairs.length) {
@@ -320,9 +370,9 @@ function render() {
     const done = document.createElement("div");
     done.className = "done";
     const h = document.createElement("h1");
-    h.textContent = "このセッションのペアは終わりです。ありがとうございました。";
+    h.textContent = "このセッションの比較は終わりです。";
     const p = document.createElement("p");
-    p.textContent = "回答は保存されました。集計は管理者が行います。";
+    p.textContent = "回答は保存されました。";
     done.append(h, p);
     $("pairs").appendChild(done);
     setStatus("");
@@ -368,12 +418,17 @@ async function load() {
 
 async function submit() {
   if (choice === null) return;
+  if (HAS_TURNSTILE && !turnstileToken) {
+    setStatus("認証を待っています。少し待ってからもう一度押してください。");
+    return;
+  }
   const pair = pairs[index];
   const payload = {
     sid,
     pair_id: pair.id,
     choice,
     reason: $("reason").value,
+    otherReason: $("other-reason").value,
     tags: Array.from(selectedTags),
     turnstileToken,
     elapsed_ms: Date.now() - started,
@@ -385,14 +440,18 @@ async function submit() {
   });
   if (!res.ok) {
     if (res.status === 429) setStatus("回数が多すぎます。少し待ってから試してください。");
-    else setStatus("記録できませんでした。");
+    else if (res.status === 403) {
+      resetTurnstile();
+      setStatus("認証を更新しました。もう一度押してください。");
+    } else setStatus("記録できませんでした。");
     return;
   }
   const data = await res.json();
+  resetTurnstile();
   answered[pair.id] = true;
   localStorage.setItem(answeredKey, JSON.stringify(answered));
   const r = data.revealed;
-  const name = (x) => x === "a" ? "元の a" : "元の b";
+  const name = (x) => x === "a" ? "元の版 a" : "元の版 b";
   const chosen = choice === "tie" ? "引き分け" : (choice === "left" ? "A" : "B");
   setStatus("記録しました（" + chosen + "）。A は " + name(r.left) + "、B は " + name(r.right) + " でした。");
   $("submit").disabled = true;
@@ -404,6 +463,17 @@ document.body.classList.toggle("plain-diff", !$("show-diff").checked);
 $("show-diff").addEventListener("change", () => {
   localStorage.setItem("kusami-ab-show-diff", $("show-diff").checked ? "1" : "0");
   document.body.classList.toggle("plain-diff", !$("show-diff").checked);
+});
+function addCustomTag() {
+  const value = $("custom-tag").value.trim().slice(0, 40);
+  if (!value) return;
+  selectedTags.add(value);
+  $("custom-tag").value = "";
+  renderTags();
+}
+$("add-tag").addEventListener("click", addCustomTag);
+$("custom-tag").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); addCustomTag(); }
 });
 $("submit").addEventListener("click", submit);
 $("skip").addEventListener("click", () => { index += 1; render(); });
@@ -418,8 +488,108 @@ document.addEventListener("keydown", (e) => {
   else if (e.key.toLowerCase() === "s") { e.preventDefault(); index += 1; render(); }
 });
 
-mountTurnstile();
+if (window.turnstile) mountTurnstile();
 load();
+</script>
+</body>
+</html>`;
+
+const ADMIN_HTML = String.raw`<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>臭み抜き A/B 管理</title>
+<style>
+  :root { --bg: #f7f6f2; --card: #fff; --ink: #25231f; --muted: #777167; --line: #ded8cc; --accent: #2f6b52; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d1c1a; --card: #262522; --ink: #eeeae0; --muted: #a8a196; --line: #3d3a34; --accent: #8fc9ab; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.7; }
+  header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--line); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  h2 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+  label { display: block; color: var(--muted); font-size: .85rem; margin: .6rem 0 .2rem; }
+  input { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  button { border: 0; border-radius: 8px; padding: .5rem 1rem; background: var(--accent); color: #fff; cursor: pointer; margin-top: .8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: .35rem .4rem; text-align: left; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><strong>臭み抜き A/B 管理</strong></header>
+<main>
+  <section>
+    <label for="token">ADMIN_TOKEN</label>
+    <input id="token" type="password" autocomplete="off" placeholder="site/.dev.vars の ADMIN_TOKEN">
+    <button id="connect">接続</button>
+    <p id="status" class="muted"></p>
+  </section>
+  <section id="panel" hidden>
+    <h2>集計</h2>
+    <div id="summary"></div>
+    <h2>生成</h2>
+    <p class="muted">GitHub Actions の generate-pairs.yml を起動します。モデル API のキーはリポジトリの Secrets に置いてください。</p>
+    <div class="grid">
+      <div><label for="models">モデル（カンマ区切り）</label><input id="models" placeholder="例: gpt-4.1-mini"></div>
+      <div><label for="cases">ケース（カンマ区切り）</label><input id="cases" placeholder="例: blog-short,novel-short"></div>
+    </div>
+    <button id="generate">GitHub Actions で生成</button>
+    <p id="gen-status" class="muted"></p>
+  </section>
+</main>
+<script>
+const base = location.pathname.replace(/\/admin\/?$/, "/");
+let token = sessionStorage.getItem("kusami-ab-admin") || "";
+const $ = (id) => document.getElementById(id);
+function setStatus(id, text) { $(id).textContent = text || ""; }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+async function connect() {
+  token = $("token").value.trim();
+  const res = await fetch(base + "api/summary", { headers: { authorization: "Bearer " + token } });
+  if (!res.ok) { setStatus("status", "接続できませんでした。"); return; }
+  sessionStorage.setItem("kusami-ab-admin", token);
+  $("panel").hidden = false;
+  setStatus("status", "接続しました。");
+  renderSummary(await res.json());
+}
+function renderSummary(data) {
+  const labels = data.labels || {};
+  const positions = data.positions || {};
+  const byPair = data.byPair || {};
+  let rows = "";
+  for (const [id, c] of Object.entries(byPair)) {
+    rows += "<tr><td>" + esc(id) + "</td><td>" + (c.a || 0) + "</td><td>" + (c.b || 0) + "</td><td>" + (c.tie || 0) + "</td></tr>";
+  }
+  const tags = Object.entries(data.tags || {}).map(([k, v]) => esc(k) + " (" + v + ")").join("、");
+  const recent = (data.recent || []).map((r) =>
+    "<tr><td>" + esc(r.pair_id) + "</td><td>" + esc(r.label) + "</td><td>" + esc(r.reason || "") +
+    "</td><td>" + esc(r.other_reason || "") + "</td></tr>"
+  ).join("");
+  $("summary").innerHTML =
+    "<p>回答数: " + data.total + " ／ A: " + (labels.a || 0) + " ／ B: " + (labels.b || 0) + " ／ 引き分け: " + (labels.tie || 0) + "</p>" +
+    "<p class=\"muted\">左: " + (positions.left || 0) + " ／ 右: " + (positions.right || 0) + " ／ 引き分け: " + (positions.tie || 0) + "</p>" +
+    "<table><thead><tr><th>ペア</th><th>A</th><th>B</th><th>引き分け</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+    (tags ? "<p class=\"muted\">タグ: " + tags + "</p>" : "") +
+    (recent ? "<h3>最近の理由</h3><table><thead><tr><th>ペア</th><th>選択</th><th>よい理由</th><th>ダメな理由</th></tr></thead><tbody>" + recent + "</tbody></table>" : "");
+}
+async function generate() {
+  setStatus("gen-status", "起動しています...");
+  const res = await fetch(base + "api/admin/generate", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({ models: $("models").value, cases: $("cases").value }),
+  });
+  if (!res.ok) { setStatus("gen-status", "起動できませんでした（" + res.status + "）。Secrets を確認してください。"); return; }
+  setStatus("gen-status", "起動しました。GitHub Actions の進行を確認してください。");
+}
+$("token").value = token;
+$("connect").addEventListener("click", connect);
+$("generate").addEventListener("click", generate);
+if (token) connect();
 </script>
 </body>
 </html>`;
@@ -437,6 +607,16 @@ export default {
 		let path = url.pathname;
 		if (path === BASE + "/") path = "/";
 		else if (path.startsWith(BASE + "/")) path = path.slice(BASE.length);
+
+		if (request.method === "GET" && path === "/admin/") {
+			return Response.redirect(url.origin + BASE + "/admin", 308);
+		}
+
+		if (request.method === "GET" && path === "/admin") {
+			return new Response(ADMIN_HTML, {
+				headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+			});
+		}
 
 		if (request.method === "GET" && path === "/") {
 			const siteKey = env.TURNSTILE_SITE_KEY ?? "";
@@ -511,8 +691,8 @@ export default {
 			const country = (request as unknown as { cf?: { country?: string } }).cf?.country ?? "";
 
 			const result = await env.DB.prepare(
-				`INSERT INTO votes(created_at, session_hash, pair_id, position, label, reason, tags, ip_hash, country)
-				 VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+				`INSERT INTO votes(created_at, session_hash, pair_id, position, label, reason, other_reason, tags, ip_hash, country)
+				 VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				 ON CONFLICT(session_hash, pair_id) DO NOTHING`,
 			)
 				.bind(
@@ -522,6 +702,7 @@ export default {
 					choice,
 					label,
 					String(body.reason ?? "").slice(0, 500),
+					String(body.otherReason ?? "").slice(0, 500),
 					JSON.stringify(tags),
 					ipHash,
 					country,
@@ -535,6 +716,53 @@ export default {
 			});
 		}
 
+		if (request.method === "POST" && path === "/api/admin/generate") {
+			if (!originAllowed(request, env)) return json({ error: "origin" }, 403);
+			const token = env.ADMIN_TOKEN;
+			if (!token) return json({ error: "not found" }, 404);
+			const auth = request.headers.get("authorization") ?? "";
+			if (auth !== `Bearer ${token}`) return json({ error: "forbidden" }, 403);
+			if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
+				return json({ error: "github not configured" }, 503);
+			}
+			let body: { models?: string; cases?: string } = {};
+			try {
+				body = (await request.json()) as typeof body;
+			} catch {
+				// 入力なしでも既定値で起動する
+			}
+			const workflow = env.GITHUB_WORKFLOW || "generate-pairs.yml";
+			const res = await fetch(
+				`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`,
+				{
+					method: "POST",
+					headers: {
+						authorization: `Bearer ${env.GITHUB_TOKEN}`,
+						accept: "application/vnd.github+json",
+						"x-github-api-version": "2022-11-28",
+						"user-agent": "kusami-ab",
+						"content-type": "application/json",
+					},
+					body: JSON.stringify({
+						ref: "main",
+						inputs: (() => {
+							const inputs: Record<string, string> = {};
+							if (String(body.models ?? "").trim()) inputs.models = String(body.models).trim();
+							if (String(body.cases ?? "").trim()) inputs.cases = String(body.cases).trim();
+							return inputs;
+						})(),
+					}),
+				},
+			);
+			if (!res.ok) {
+				return json(
+					{ error: "github", status: res.status, detail: (await res.text()).slice(0, 300) },
+					502,
+				);
+			}
+			return json({ ok: true, workflow });
+		}
+
 		if (request.method === "GET" && path === "/api/summary") {
 			const token = env.ADMIN_TOKEN;
 			if (!token) return json({ error: "not found" }, 404);
@@ -542,8 +770,15 @@ export default {
 			const given = auth.startsWith("Bearer ") ? auth.slice(7) : (url.searchParams.get("token") ?? "");
 			if (given !== token) return json({ error: "forbidden" }, 403);
 			const rows = await env.DB.prepare(
-				"SELECT pair_id, position, label, tags, reason FROM votes ORDER BY id DESC LIMIT 5000",
-			).all<{ pair_id: string; position: string; label: string; tags: string; reason: string }>();
+				"SELECT pair_id, position, label, tags, reason, other_reason FROM votes ORDER BY id DESC LIMIT 5000",
+			).all<{
+				pair_id: string;
+				position: string;
+				label: string;
+				tags: string;
+				reason: string;
+				other_reason: string;
+			}>();
 			return json(summary(rows.results ?? []));
 		}
 

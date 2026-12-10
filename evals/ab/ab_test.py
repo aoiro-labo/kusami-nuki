@@ -185,6 +185,7 @@ class Handler(BaseHTTPRequestHandler):
             "left": order["left"],
             "right": order["right"],
             "reason": str(data.get("reason", ""))[:2000],
+            "other_reason": str(data.get("otherReason", ""))[:2000],
             "tags": [str(t)[:40] for t in data.get("tags", []) if isinstance(t, str)][:20],
             "elapsed_ms": int(data.get("elapsed_ms", 0) or 0),
         }
@@ -212,7 +213,7 @@ HTML = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文章の A/B 比較</title>
+<title>臭み抜き A/B</title>
 <style>
   :root {
     --bg: #f7f6f2; --card: #ffffff; --ink: #25231f; --muted: #777167;
@@ -268,9 +269,14 @@ HTML = """<!doctype html>
   .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
           border-radius: 999px; padding: .3rem .7rem; font-size: .85rem; cursor: pointer; }
   .chip.on { border-color: var(--accent); background: var(--accent-weak); }
-  textarea { width: 100%; min-height: 76px; resize: vertical; padding: .6rem .7rem;
+  textarea { width: 100%; min-height: 70px; resize: vertical; padding: .6rem .7rem;
              border: 1px solid var(--line); border-radius: 8px; background: var(--card);
              color: var(--ink); font: inherit; }
+  .field-label { color: var(--muted); font-size: .8rem; margin: .7rem 0 .2rem; }
+  .custom-tag { display: flex; gap: .4rem; margin: .3rem 0 .6rem; }
+  .custom-tag input { flex: 1; padding: .4rem .6rem; border: 1px solid var(--line);
+                      border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+  .custom-tag button { padding: .35rem .7rem; }
   .actions { display: flex; gap: .7rem; align-items: center; margin-top: .7rem; flex-wrap: wrap; }
   .check { color: var(--muted); font-size: .85rem; display: flex; align-items: center; gap: .35rem; }
   button { border: 0; border-radius: 8px; padding: .55rem 1rem; font: inherit;
@@ -278,6 +284,8 @@ HTML = """<!doctype html>
   button:disabled { opacity: .4; cursor: default; }
   button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
   footer { min-height: 2.5rem; padding: .6rem 0 0; color: var(--muted); font-size: .9rem; }
+  .credit { color: var(--muted); font-size: .75rem; margin: 1rem 0 0; }
+  .credit a { color: inherit; }
   .done { padding: 1rem 0; }
   .done h1 { font-size: 1.15rem; }
 </style>
@@ -285,8 +293,8 @@ HTML = """<!doctype html>
 <body>
 <header>
   <div class="title">
-    <strong>文章の A/B 比較</strong>
-    <span class="sub">版名を伏せたまま、違う箇所を見比べます。</span>
+    <strong>臭み抜き A/B</strong>
+    <span class="sub">2つの文を読み比べ、良いほうと理由を記録します。版名は回答後に開示します。</span>
   </div>
   <div class="head-right">
     <span id="progress"></span>
@@ -296,22 +304,31 @@ HTML = """<!doctype html>
 <div class="shell">
   <aside class="side">
     <div id="list"></div>
-    <p class="side-note">A/B の割り当ては、このセッションの中で固定です。</p>
+    <p class="side-note">左右の割り当てはこのセッションで固定です。回答はこの端末の記録に保存されます。</p>
   </aside>
   <div class="maincol">
     <p class="hint">左右はランダムです。どちらが元の A/B かは、記録するまで表示されません。1 / 2 / 3 キーでも選べます。</p>
     <main id="pairs"></main>
-    <p class="note">元の文字と改行をそのまま表示します。色付きの箇所が、A と B で違うところです。</p>
+    <p class="note">改行と文字をそのまま表示します。色付きの部分が、2つの文で異なる箇所です。</p>
     <section id="editor" hidden>
+      <p class="field-label">選んだ側がよい理由</p>
+      <textarea id="reason" placeholder="任意"></textarea>
+      <p class="field-label">選ばなかった側がダメな理由</p>
+      <textarea id="other-reason" placeholder="任意"></textarea>
+      <p class="field-label">タグ（よく使うもの。自由に追加できます）</p>
       <div class="tags" id="tags"></div>
-      <textarea id="reason" placeholder="なぜこちらがよいか（任意）"></textarea>
+      <div class="custom-tag">
+        <input id="custom-tag" placeholder="自分でタグを追加">
+        <button id="add-tag" type="button" class="ghost">追加</button>
+      </div>
       <div class="actions">
-        <label class="check"><input type="checkbox" id="show-diff" checked> 差分を強調</label>
-        <button id="submit" disabled>記録して次へ</button>
-        <button id="skip" class="ghost">スキップ</button>
+        <label class="check"><input type="checkbox" id="show-diff" checked> 差分を色付け</label>
+        <button id="submit" disabled>この回答を記録</button>
+        <button id="skip" class="ghost">後で</button>
       </div>
     </section>
     <footer id="status"></footer>
+    <p class="credit">UI の着想: <a href="https://github.com/nanaism/yomiyasu">yomiyasu</a> の A/B 比較（MIT）。文言と実装は kusami-nuki 側で独自に作成。</p>
   </div>
 </div>
 <script>
@@ -335,7 +352,7 @@ function setStatus(text) { $("status").textContent = text || ""; }
 
 function renderTags() {
   $("tags").textContent = "";
-  for (const tag of TAGS) {
+  for (const tag of Array.from(new Set([...TAGS, ...selectedTags]))) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (selectedTags.has(tag) ? " on" : "");
@@ -370,9 +387,9 @@ function renderList() {
     b.type = "button";
     b.className = "pill" + (answered[p.id] ? " answered" : "") + (i === index ? " current" : "");
     const name = document.createElement("span");
-    name.textContent = "P" + String(i + 1).padStart(2, "0");
+    name.textContent = "問" + String(i + 1).padStart(2, "0");
     const state = document.createElement("span");
-    state.textContent = answered[p.id] ? "回答済み" : "";
+    state.textContent = answered[p.id] ? "済" : "";
     b.append(name, state);
     b.addEventListener("click", () => { index = i; render(); });
     list.appendChild(b);
@@ -393,6 +410,8 @@ function render() {
   selectedTags.clear();
   renderTags();
   $("reason").value = "";
+  $("other-reason").value = "";
+  $("custom-tag").value = "";
   $("submit").disabled = true;
   choice = null;
   started = Date.now();
@@ -404,7 +423,7 @@ function render() {
     const done = document.createElement("div");
     done.className = "done";
     const h = document.createElement("h1");
-    h.textContent = "このセッションのペアは終わりです。";
+    h.textContent = "このセッションの比較は終わりです。";
     const p = document.createElement("p");
     p.textContent = "「終了して集計」を押すと、記録を集計します。";
     done.append(h, p);
@@ -458,6 +477,7 @@ async function submit() {
     pair_id: pair.id,
     choice,
     reason: $("reason").value,
+    otherReason: $("other-reason").value,
     tags: Array.from(selectedTags),
     elapsed_ms: Date.now() - started,
   };
@@ -471,7 +491,7 @@ async function submit() {
   answered[pair.id] = true;
   localStorage.setItem(answeredKey, JSON.stringify(answered));
   const r = data.revealed;
-  const name = (x) => x === "a" ? "元の a" : "元の b";
+  const name = (x) => x === "a" ? "元の版 a" : "元の版 b";
   const chosen = choice === "tie" ? "引き分け" : (choice === "left" ? "A" : "B");
   setStatus("記録しました（" + chosen + "）。A は " + name(r.left) + "、B は " + name(r.right) + " でした。");
   $("submit").disabled = true;
@@ -483,6 +503,17 @@ document.body.classList.toggle("plain-diff", !$("show-diff").checked);
 $("show-diff").addEventListener("change", () => {
   localStorage.setItem("kusami-ab-show-diff", $("show-diff").checked ? "1" : "0");
   document.body.classList.toggle("plain-diff", !$("show-diff").checked);
+});
+function addCustomTag() {
+  const value = $("custom-tag").value.trim().slice(0, 40);
+  if (!value) return;
+  selectedTags.add(value);
+  $("custom-tag").value = "";
+  renderTags();
+}
+$("add-tag").addEventListener("click", addCustomTag);
+$("custom-tag").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); addCustomTag(); }
 });
 $("submit").addEventListener("click", submit);
 $("skip").addEventListener("click", () => { index += 1; render(); });

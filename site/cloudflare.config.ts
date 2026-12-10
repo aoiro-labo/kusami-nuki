@@ -13,6 +13,9 @@ export default defineConfig({
 			SESSION_SECRET: bindings.secret(),
 			ADMIN_TOKEN: bindings.secret(),
 			ALLOWED_ORIGIN: bindings.text(""),
+			GITHUB_REPO: bindings.text("aoiro-labo/kusami-nuki"),
+			GITHUB_WORKFLOW: bindings.text("generate-pairs.yml"),
+			GITHUB_TOKEN: bindings.secret(),
 		},
 		triggers: [
 			triggers.fetch({ pattern: "aoiro-labo.com/kusami-ab*", zone: "aoiro-labo.com" }),
