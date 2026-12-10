@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""検出スクリプトの誤検出・環境依存の回帰テスト。
+
+使い方:
+    python3 evals/test_regressions.py
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LINT = ROOT / "skills/kusami-nuki/scripts/kusami_lint.py"
+DETECT = ROOT / "skills/kusami-nuki/scripts/kusami_detect.py"
+ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
+
+
+def run_json(script: Path, text: str, env=None):
+    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+        f.write(text)
+        path = f.name
+    try:
+        r = subprocess.run(
+            [sys.executable, str(script), path, "--json"],
+            capture_output=True, text=True, encoding="utf-8", env=env or ENV,
+        )
+        if r.returncode != 0:
+            raise AssertionError(r.stderr)
+        return json.loads(r.stdout)
+    finally:
+        Path(path).unlink()
+
+
+def lint(text: str):
+    return run_json(LINT, text)
+
+
+def detect(text: str):
+    return run_json(DETECT, text)["metrics"]
+
+
+class DialogueQuoteTest(unittest.TestCase):
+    def test_embedded_dialogue_is_not_narrative_quote(self):
+        findings = lint("彼女は「おはよう」と言った。\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertNotIn("地の文の鉤括弧", kinds)
+
+    def test_line_start_dialogue_is_not_narrative_quote(self):
+        findings = lint("「おはよう」\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertNotIn("地の文の鉤括弧", kinds)
+
+    def test_dialogue_with_intervening_word_is_not_narrative_quote(self):
+        findings = lint("宮下は「ああ」とだけ返した。\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertNotIn("地の文の鉤括弧", kinds)
+
+    def test_concept_quote_is_still_narrative_quote(self):
+        findings = lint("これは「記録」という言葉の問題だ。\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertIn("地の文の鉤括弧", kinds)
+
+    def test_concept_quote_with_toiu_is_not_dialogue(self):
+        findings = lint("これは「記録」という言葉の問題だ。\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertIn("地の文の鉤括弧", kinds)
+
+
+class QuotedCommaTest(unittest.TestCase):
+    def test_comma_inside_dialogue_is_ignored(self):
+        findings = lint("「お茶は、やめるわ」と彼女が言った。\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertNotIn("短い主題の読点", kinds)
+
+    def test_comma_inside_parentheses_is_ignored(self):
+        findings = lint("補足（Aは、B）です。\n")
+        kinds = [f["kind"] for f in findings]
+        self.assertNotIn("短い主題の読点", kinds)
+
+
+class NearRepeatTest(unittest.TestCase):
+    def test_shifted_windows_are_counted_once(self):
+        metrics = detect("問題はありませんでした。\n\n問題はありませんでした。\n")
+        self.assertEqual(metrics["近接反復候補"], 1)
+        self.assertTrue(metrics["反復フレーズ上位"][0].startswith("問題はありませんでした"))
+
+
+class EncodingTest(unittest.TestCase):
+    def test_cp932_console_does_not_crash(self):
+        env = dict(ENV, PYTHONIOENCODING="cp932")
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+            f.write("これは「記録」という言葉の問題だ。\n")
+            path = f.name
+        try:
+            r = subprocess.run(
+                [sys.executable, str(LINT), path],
+                capture_output=True, text=True, encoding="utf-8", env=env,
+            )
+        finally:
+            Path(path).unlink()
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

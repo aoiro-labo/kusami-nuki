@@ -13,11 +13,13 @@
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 DETECT = ROOT / "skills/kusami-nuki/scripts/kusami_detect.py"
 CHECK = ROOT / "skills/kusami-nuki/scripts/kusami_check.py"
 EVALS = ROOT / "evals"
@@ -26,14 +28,17 @@ CASES = ["case-05", "case-06", "case-07", "case-08"]
 
 
 def detect(path):
-    r = subprocess.run([sys.executable, str(DETECT), str(path), "--json"], capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, str(DETECT), str(path), "--json"],
+        capture_output=True, text=True, encoding="utf-8", env=ENV,
+    )
     return json.loads(r.stdout)
 
 
 def check(before, after):
     r = subprocess.run(
         [sys.executable, str(CHECK), "--source", str(before), "--final", str(after)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", env=ENV,
     )
     return r.stdout.strip().split("\n")[-1]
 
