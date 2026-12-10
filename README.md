@@ -30,7 +30,7 @@ AI生成・AI校閲の文章には、たとえば次のような形が残りま�
 
    逆に、指摘された形を機械的に0件まで消すと、書き手のツッコミや本音まで削れ落ち、平坦な事務文になります。
 
-学術的な背景（語用論、処理流暢性、ジャンル、評価方法）は [docs/research.md](docs/research.md) にまとめています。
+学術的な背景（語用論、処理流暢性、ジャンル、評価方法）は [docs/research.md](docs/research.md) にまとめています。記事やSNSのタイトル・締めの型は [docs/article-slop.md](docs/article-slop.md) にまとめています。
 
 ## 判定の考え方
 

@@ -1,11 +1,15 @@
 {
   "CHANGELOG.md": {
-    "lint": 11,
+    "lint": 12,
     "detect_categories": 9
   },
   "CREDITS.md": {
-    "lint": 20,
+    "lint": 21,
     "detect_categories": 4
+  },
+  "docs/article-slop.md": {
+    "lint": 44,
+    "detect_categories": 5
   },
   "docs/development.md": {
     "lint": 0,
@@ -28,7 +32,7 @@
     "detect_categories": 5
   },
   "docs/web-novel-research.md": {
-    "lint": 128,
+    "lint": 129,
     "detect_categories": 10
   },
   "evals/ab/README.md": {
@@ -52,7 +56,7 @@
     "detect_categories": 10
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 324,
+    "lint": 368,
     "detect_categories": 13
   }
 }

@@ -349,6 +349,33 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("今度は、忘れ物をしないように。\n")]
         self.assertIn("教訓の定型", kinds)
 
+    def test_article_slop_phrases_are_flagged(self):
+        text = (
+            "この記事では、まず基本を説明し、最後に応用を扱います。\n"
+            "これは不可欠な核心的機能だ。\n"
+            "本質を掘り下げる。\n"
+            "この観点から見ると、導入は簡単だ。\n"
+            "同じ前置きを書いていませんか。\n"
+            "こんな経験はありませんか？\n"
+        )
+        kinds = {f["kind"] for f in lint(text)}
+        for kind in ("構成の予告", "スロップ語彙", "中身のない動詞", "ぼかしの接続", "読者への問いかけ"):
+            self.assertIn(kind, kinds)
+
+    def test_promo_and_reveal_are_flagged(self):
+        text = "登録者6,000人以上！ニュースレターは無料で読めます。\n最後に種明かしをします。\n"
+        kinds = {f["kind"] for f in lint(text)}
+        self.assertIn("宣伝の締め", kinds)
+        self.assertIn("種明かし", kinds)
+
+    def test_bait_heading_is_flagged(self):
+        kinds = [f["kind"] for f in lint("## 【完全保存版】AI術10選\n")]
+        self.assertIn("釣り見出し", kinds)
+        kinds = [f["kind"] for f in lint("今日は63個の部品と95個の工具を確認した。\n")]
+        self.assertNotIn("釣り見出し", kinds)
+        kinds = [f["kind"] for f in lint("テスト\n\n【制度の名前】に申し込めるかを確かめたいので、下調べをしてください。\n")]
+        self.assertNotIn("釣り見出し", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
