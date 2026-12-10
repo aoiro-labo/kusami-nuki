@@ -61,6 +61,7 @@ YOMIYASU_RULES = {
     "sentence_end_repetition": ("kind", "文末の同型反復"),
     "short_mochiron": ("kind", "もちろん"),
     "dash_decoration": ("kind", "ダッシュの演出"),
+    "dash_insertion": ("kind", "ダッシュの演出"),
     "meta_filler": ("kind", "姿勢の宣言"),
     "fragment_run": ("kind", "未完の文"),
 }

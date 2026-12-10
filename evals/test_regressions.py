@@ -152,8 +152,23 @@ class YomiyasuParityTest(unittest.TestCase):
         self.assertIn("スロップ語彙", kinds)
 
     def test_dash_decoration_is_flagged(self):
-        kinds = [f["kind"] for f in lint("前—後\n")]
-        self.assertIn("ダッシュの演出", kinds)
+        for text in ("前—後\n", "前―後\n", "前─後\n", "前－後\n", "前–後\n", "前ーー後\n", "日本語-英語\n"):
+            kinds = [f["kind"] for f in lint(text)]
+            self.assertIn("ダッシュの演出", kinds, text)
+
+    def test_katakana_long_vowel_and_numeric_range_are_not_flagged(self):
+        for text in (
+            "コーヒーを飲む。\n",
+            "1-2の範囲。\n",
+            "--strict を付ける。\n",
+            "---|---\n",
+            "---\n",
+            "## 2.37.0 - 2026-12-10\n",
+            "- 項目\n",
+            "長音（ー）、ダッシュ（―）、罫線（─）など。\n",
+        ):
+            kinds = [f["kind"] for f in lint(text)]
+            self.assertNotIn("ダッシュの演出", kinds, text)
 
     def test_list_ratio_is_flagged(self):
         flags = detect("- 一\n- 二\n- 三\n- 四\n本文。\n")["候補カテゴリ数"]

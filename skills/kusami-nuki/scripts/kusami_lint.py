@@ -95,11 +95,26 @@ PATTERNS = [
     ("スロップ語彙", re.compile(r"手触り|肌感|温度感|熱量|解像度|腹落ち|本質的|等身大|営み|土台|羅針盤|起爆剤|触媒|虚飾|境地|美学|深淵|宿命|正本"), "抽象的な評価語や比喩名詞で、具体物を言い換えていないか"),
     ("言い切りを避ける", re.compile(r"と言えるでしょう|といえるでしょう|と言えましょう|と思われます|と言わざるを得ません"), "言い切れる内容を、含みのある言い方で逃げていないか"),
     ("行末のコロン", re.compile(r"[：:]$"), "行末のコロンで受けず、文として書けないか"),
-    ("ダッシュの演出", re.compile(r"——|―{2,}|—{2,}|—"), "ダッシュで間や強調を演出していないか"),
+    ("ダッシュの演出", None, "長音・ハイフン・ダッシュ・罫線などの演出や輸入記法が残っていないか"),  # 特殊処理
     ("比喩の見出し", None, "短い見出しが、本文の語ではなく比喩のラベルになっていないか"),  # 特殊処理
     ("文末の同型反復", None, "同じ文末が3文以上続いていないか"),  # 特殊処理
     ("短い主題の読点", None, "短い主題の後の「は、」は間のためだけの読点になっていないか"),  # 特殊処理
 ]
+
+DASH_DECORATION = re.compile(
+    r"ー{2,}|[—―─－–]+|"
+    r"(?<![A-Za-z0-9_`])-{2,}(?![A-Za-z0-9_`])|"
+    r"(?<=[ぁ-んァ-ヴー一-龥])-(?=[ぁ-んァ-ヴー一-龥])"
+)
+
+
+def is_table_or_rule(text: str) -> bool:
+    """Markdownの表の区切り行と水平線は、演出のダッシュとして扱わない。"""
+    stripped = text.strip()
+    if "|" in stripped and re.fullmatch(r"\|?[\s:|-]+\|?", stripped):
+        return True
+    return bool(re.fullmatch(r"[-*_]{3,}", stripped))
+
 
 METAPHOR_HEADING = re.compile(
     r"^#{1,6}\s*(?:.{0,10}の(?:正体|壁|入り口|入口|地図|羅針盤|土台|温度|余白|芯|重力|輪郭|静けさ|向こう側|裏側|処方箋|レシピ|設計図)|"
@@ -150,6 +165,10 @@ def lint_lines(lines):
                     if is_dialogue_quote(text, m):
                         continue
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
+            elif name == "ダッシュの演出":
+                if not is_table_or_rule(text):
+                    for m in DASH_DECORATION.finditer(mask_quoted(text)):
+                        findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
             elif name in ("短い主題の読点", "比喩の見出し", "文末の同型反復"):
                 continue
             elif name == "記法(行末\\)":
