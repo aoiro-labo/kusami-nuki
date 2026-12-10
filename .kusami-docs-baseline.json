@@ -33,7 +33,7 @@
   },
   "README.md": {
     "lint": 30,
-    "detect_categories": 7
+    "detect_categories": 8
   },
   "skills/kusami-nuki/SKILL.md": {
     "lint": 174,

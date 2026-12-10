@@ -249,7 +249,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 
 ## オンライン A/B
 
-現在はローカルの [evals/ab/](evals/ab/) と [evals/corpus/review.py](evals/corpus/review.py) を使っています。オンライン版は停止しました。
+現在はローカルの [evals/ab/](evals/ab/) と [evals/corpus/review.py](evals/corpus/review.py) を使っています。
 
 ## 編集方針
 
