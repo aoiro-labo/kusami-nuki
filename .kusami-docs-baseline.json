@@ -8,8 +8,8 @@
     "detect_categories": 1
   },
   "docs/limitations.md": {
-    "lint": 8,
-    "detect_categories": 5
+    "lint": 10,
+    "detect_categories": 3
   },
   "docs/style-profile-prompt.md": {
     "lint": 12,
