@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.0 - 2026-12-10
+
+- ドキュメント類をまとめて校閲し直した。対象は README、SKILL.md、docs、evals の README と expected。変更は読点、表のセルの文章化、リスト項目の形、前置きの削除など15件。README の出力フォーマットの節名を SKILL.md 側にそろえた。
+- CHANGELOG と、evals の before・after・report は、履歴と検証の出力そのものなので対象から外した。
+
 ## 2.23.1 - 2026-12-10
 
 - 「残存0件をゴールにしない」という言い方を、SKILL.md・README・limitations でふつうの文に書き直した。
