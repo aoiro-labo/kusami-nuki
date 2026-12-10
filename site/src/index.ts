@@ -40,11 +40,34 @@ async function sha256Hex(value: string): Promise<string> {
 	return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function orderFor(session: string, pairId: string, secret: string): Promise<{ left: "a" | "b"; right: "a" | "b" }> {
+async function hashInt(input: string, secret: string): Promise<number> {
 	const key = await crypto.subtle.importKey("raw", enc(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-	const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc(`${session}:${pairId}`)));
-	const first = (sig[0] & 1) === 0 ? "a" : "b";
-	return first === "a" ? { left: "a", right: "b" } : { left: "b", right: "a" };
+	const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc(input)));
+	return ((sig[0] << 24) | (sig[1] << 16) | (sig[2] << 8) | sig[3]) >>> 0;
+}
+
+async function ordersFor(
+	session: string,
+	pairs: Pair[],
+	secret: string,
+	seed: string,
+): Promise<Map<string, { left: "a" | "b"; right: "a" | "b" }>> {
+	// seed ごとに並びをシャッフルし、前半を a 左、後半を b 左にする。
+	// これで、ページを開くたびに左右が入れ替わり、かつ片側に偏りにくい。
+	const ranked = await Promise.all(
+		pairs.map(async (pair) => ({
+			id: pair.id,
+			rank: await hashInt(`${session}:${pair.id}:${seed}`, secret),
+		})),
+	);
+	ranked.sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+	const map = new Map<string, { left: "a" | "b"; right: "a" | "b" }>();
+	const half = ranked.length === 1 ? (ranked[0].rank & 1) : Math.floor(ranked.length / 2);
+	ranked.forEach((item, index) => {
+		const left = index < half ? "a" : "b";
+		map.set(item.id, left === "a" ? { left: "a", right: "b" } : { left: "b", right: "a" });
+	});
+	return map;
 }
 
 const ALLOWED_MODELS = new Set([
@@ -140,7 +163,7 @@ async function generateWithAI(env: Env, body: Record<string, unknown>): Promise<
 			2048,
 		);
 		if (!raw) return json({ error: "ai empty" }, 502);
-		const applied = await runAI(
+		let applied = await runAI(
 			env,
 			model,
 			[
@@ -152,7 +175,31 @@ async function generateWithAI(env: Env, body: Record<string, unknown>): Promise<
 			],
 			2048,
 		);
-		const b = applied || raw;
+		if (!applied || applied.trim() === raw.trim()) {
+			applied = await runAI(
+				env,
+				model,
+				[
+					{
+						role: "system",
+						content:
+							"次の文章を、意味を変えずに、冗長な前置き・繰り返し・不自然な読点・同じ語尾を直してください。変更がない場合は「変更なし」とだけ返してください。本文だけを返してください。",
+					},
+					{ role: "user", content: raw },
+				],
+				2048,
+			);
+		}
+		const b = applied.trim() === "変更なし" ? "" : applied;
+		if (!b || b.trim() === raw.trim()) {
+			return json(
+				{
+					error: "no change",
+					detail: "適用しても本文が変わりませんでした。プロンプトを変えてもう一度試してください。",
+				},
+				422,
+			);
+		}
 		const [aSpans, bSpans] = spansFor(raw, b);
 		const id = "gen-" + Date.now().toString(36) + "-" + crypto.randomUUID().slice(0, 8);
 		await env.DB.prepare(
@@ -388,6 +435,7 @@ if (!sid) {
   sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g, "");
   localStorage.setItem("kusami-ab-sid", sid);
 }
+const seed = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g, "");
 const answeredKey = "kusami-ab-answered-" + sid;
 let answered = {};
 try { answered = JSON.parse(localStorage.getItem(answeredKey) || "{}"); } catch (e) { answered = {}; }
@@ -397,25 +445,36 @@ let choice = null;
 let started = Date.now();
 let turnstileToken = "";
 let turnstileWidget = null;
+let turnstileTries = 0;
 const selectedTags = new Set();
 
 const $ = (id) => document.getElementById(id);
 function setStatus(text) { $("status").textContent = text || ""; }
 
 function mountTurnstile() {
-  if (!HAS_TURNSTILE || !TURNSTILE_SITE_KEY || !window.turnstile || turnstileWidget !== null) return;
-  turnstileWidget = window.turnstile.render("#turnstile", {
-    sitekey: TURNSTILE_SITE_KEY,
-    callback: (token) => { turnstileToken = token; },
-    "expired-callback": () => { turnstileToken = ""; },
-    "error-callback": () => { turnstileToken = ""; },
-  });
+  if (!HAS_TURNSTILE || !TURNSTILE_SITE_KEY || turnstileWidget !== null) return;
+  if (!window.turnstile || typeof window.turnstile.render !== "function") {
+    if (turnstileTries++ < 50) setTimeout(mountTurnstile, 200);
+    return;
+  }
+  try {
+    turnstileWidget = window.turnstile.render("#turnstile", {
+      sitekey: TURNSTILE_SITE_KEY,
+      callback: (token) => { turnstileToken = token; },
+      "expired-callback": () => { turnstileToken = ""; },
+      "error-callback": () => { turnstileToken = ""; },
+    });
+  } catch (e) {
+    turnstileWidget = null;
+  }
 }
 window.kusamiMountTurnstile = mountTurnstile;
 
 function resetTurnstile() {
   turnstileToken = "";
-  if (turnstileWidget !== null && window.turnstile) window.turnstile.reset(turnstileWidget);
+  if (turnstileWidget !== null && window.turnstile && typeof window.turnstile.reset === "function") {
+    window.turnstile.reset(turnstileWidget);
+  }
 }
 
 function renderTags() {
@@ -530,7 +589,7 @@ function render() {
 }
 
 async function load() {
-  const res = await fetch("api/pairs?sid=" + encodeURIComponent(sid));
+  const res = await fetch("api/pairs?sid=" + encodeURIComponent(sid) + "&seed=" + encodeURIComponent(seed));
   if (!res.ok) { setStatus("ペアを読めませんでした。"); return; }
   const data = await res.json();
   pairs = data.pairs || [];
@@ -547,6 +606,7 @@ async function submit() {
   const pair = pairs[index];
   const payload = {
     sid,
+    seed,
     pair_id: pair.id,
     choice,
     reason: $("reason").value,
@@ -610,8 +670,8 @@ document.addEventListener("keydown", (e) => {
   else if (e.key.toLowerCase() === "s") { e.preventDefault(); index += 1; render(); }
 });
 
-if (window.turnstile) mountTurnstile();
 load();
+if (window.turnstile && typeof window.turnstile.render === "function") mountTurnstile();
 </script>
 </body>
 </html>`;
@@ -650,6 +710,7 @@ const ADMIN_HTML = String.raw`<!doctype html>
     <label for="token">ADMIN_TOKEN</label>
     <input id="token" type="password" autocomplete="off" placeholder="site/.dev.vars の ADMIN_TOKEN">
     <button id="connect">接続</button>
+    <p class="muted">トークンはブラウザに保存しません。再読み込みすると再入力が必要です。</p>
     <p id="status" class="muted"></p>
   </section>
   <section id="panel" hidden>
@@ -686,7 +747,7 @@ const ADMIN_HTML = String.raw`<!doctype html>
 </main>
 <script>
 const base = location.pathname.replace(/\/admin\/?$/, "/");
-let token = sessionStorage.getItem("kusami-ab-admin") || "";
+let token = "";
 const $ = (id) => document.getElementById(id);
 function setStatus(id, text) { $(id).textContent = text || ""; }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -694,7 +755,6 @@ async function connect() {
   token = $("token").value.trim();
   const res = await fetch(base + "api/summary", { headers: { authorization: "Bearer " + token } });
   if (!res.ok) { setStatus("status", "接続できませんでした。"); return; }
-  sessionStorage.setItem("kusami-ab-admin", token);
   $("panel").hidden = false;
   setStatus("status", "接続しました。");
   renderSummary(await res.json());
@@ -751,11 +811,9 @@ async function aiGenerate() {
   setStatus("ai-status", "生成しました（" + data.id + "）。公開ページに追加されています。");
   connect();
 }
-$("token").value = token;
 $("connect").addEventListener("click", connect);
 $("ai-generate").addEventListener("click", aiGenerate);
 $("generate").addEventListener("click", generate);
-if (token) connect();
 </script>
 </body>
 </html>`;
@@ -802,11 +860,13 @@ export default {
 
 		if (request.method === "GET" && path === "/api/pairs") {
 			const sid = url.searchParams.get("sid") ?? "";
-			if (!SID_RE.test(sid)) return json({ error: "sid" }, 400);
+			const seed = url.searchParams.get("seed") ?? "";
+			if (!SID_RE.test(sid) || (seed && !SID_RE.test(seed))) return json({ error: "sid" }, 400);
 			const out = [];
 			const allPairs = await loadPairs(env);
+			const orders = await ordersFor(sid, allPairs, secret, seed);
 			for (const pair of allPairs) {
-				const order = await orderFor(sid, pair.id, secret);
+				const order = orders.get(pair.id) ?? { left: "a", right: "b" };
 				const leftText = order.left === "a" ? pair.a : pair.b;
 				const rightText = order.right === "a" ? pair.a : pair.b;
 				out.push({
@@ -837,7 +897,8 @@ export default {
 			if (!SID_RE.test(sid) || !["left", "right", "tie"].includes(choice)) {
 				return json({ error: "input" }, 400);
 			}
-			const pair = PAIRS.find((p) => p.id === pairId);
+			const allPairs = await loadPairs(env);
+			const pair = allPairs.find((p) => p.id === pairId);
 			if (!pair) return json({ error: "pair" }, 404);
 
 			const ip = clientIp(request);
@@ -849,7 +910,10 @@ export default {
 			const ipHash = await sha256Hex(`${ip}:${secret}`);
 			if (await rateLimited(env, ipHash)) return json({ error: "rate" }, 429);
 
-			const order = await orderFor(sid, pair.id, secret);
+			const seed = String(body.seed ?? "");
+			if (seed && !SID_RE.test(seed)) return json({ error: "seed" }, 400);
+			const orders = await ordersFor(sid, allPairs, secret, seed);
+			const order = orders.get(pair.id) ?? { left: "a", right: "b" };
 			const label = choice === "tie" ? "tie" : order[choice];
 			const tags = Array.isArray(body.tags)
 				? body.tags.filter((t): t is string => typeof t === "string").map((t) => t.slice(0, 40)).slice(0, 8)

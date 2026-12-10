@@ -8,7 +8,7 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 
 ## 画面
 
-- 左右はランダムです。元の版名は記録後に表示します。
+- 左右はページを開くたびにランダムです（seed）。片側に偏らないよう、ペア全体でシャッフルします。元の版名は記録後に表示します。
 - A と B で違う文字は色付きで表示します。「差分を色付け」で切り替えられます。
 - 理由は「選んだ側がよい理由」と「選ばなかった側がダメな理由」の2つを書けます。
 - タグは固定の候補に加えて、自由入力で追加できます。
@@ -107,11 +107,11 @@ curl -H "Authorization: Bearer $ADMIN_TOKEN" https://<ホスト>/api/summary
 
 ## 管理画面
 
-`https://aoiro-labo.com/kusami-ab/admin` に `ADMIN_TOKEN` を入れると、集計と生成ができます。
+`https://aoiro-labo.com/kusami-ab/admin` に `ADMIN_TOKEN` を入れると、集計と生成ができます。トークンはブラウザに保存しません。再読み込みすると再入力が必要です。
 
 ### 生成（Workers AI）
 
-外部 API キーは不要です。管理画面でモデル・ジャンル・長さ・プロンプトを入れて「Workers AI で生成」を押すと、Worker が生成し、kusami-nuki を適用して D1 の `pairs` に追加します。追加したペアは公開ページにすぐ出ます。
+外部 API キーは不要です。管理画面でモデル・ジャンル・長さ・プロンプトを入れて「Workers AI で生成」を押すと、Worker が生成し、kusami-nuki を適用して D1 の `pairs` に追加します。追加したペアは公開ページにすぐ出ます。適用しても本文が変わらない場合は保存せず、プロンプトの変更を促します。
 
 使えるモデルは `site/src/index.ts` の `ALLOWED_MODELS` にあります。
 

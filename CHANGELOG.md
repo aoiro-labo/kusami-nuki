@@ -25,6 +25,10 @@
 - 管理画面 /admin を追加した。集計の表示と、GitHub Actions の generate-pairs.yml の起動ができる。
 - 管理画面から Workers AI で生成できるようにした。外部 API キーなしで、生成 → kusami-nuki 適用 → D1 の pairs に追加までを閉じる。差分は diff で計算して保存する。
 - site/build_skill.py を追加し、SKILL.md を src/skill.ts に埋め込むようにした。
+- A/B の左右をページ表示ごとの seed でランダムにし、ペア全体で片側に偏らないようシャッフルするようにした。
+- 管理画面の ADMIN_TOKEN をブラウザに保存しないようにした。再読み込みで再入力する。
+- 適用しても本文が変わらない生成結果は保存せず、422 でプロンプトの変更を促すようにした。
+- 公開ページで Turnstile の render が未初期化のときに例外になり、ペアが描画されない問題を直した。
 - A/B 画面の文言とレイアウトを独自化し、CREDITS.md に yomiyasu へのクレジットを明記した。
 - GitHub Actions に site のテストとビルドを追加した。
 - SKILL.md の metadata.version が 2.0.0 のままだったのを 2.37.0 に合わせた。
