@@ -111,6 +111,14 @@ def analyze(text: str) -> dict:
         if re.match(r"^(しかし|だが|そして|すると|だから|でも|また|一方|つまり|例えば|なお)[、。]", para)
     )
 
+    _num_items = [ln.strip() for ln in text.split("\n") if re.match(r"^\d+[.．、] ", ln)]
+    head_long_items = 0
+    for it in _num_items:
+        body = re.sub(r"^\d+[.．、] ", "", it)
+        first = re.split(r"。(?![^「（]*[」）])", body)[0]
+        if len(body) >= 80 and len(first) <= 20:
+            head_long_items += 1
+
     _items = [ln.strip() for ln in text.split("\n") if re.match(r"^\s*[-・*] ", ln)]
     longest_item = max((len(x) for x in _items), default=0)
     two_sent_items = sum(1 for x in _items if x.count("。") >= 2)
@@ -166,6 +174,7 @@ def analyze(text: str) -> dict:
         "ます形短文3連続": masu_short_runs,
         "箇条書きの最長項目": longest_item,
         "箇条書きの2文以上の項目": two_sent_items,
+        "見出し化した冒頭の長い項目": head_long_items,
         "読み仮名風の括弧": len(re.findall(r"（[ぁ-んー]{1,12}）", joined)),
         "補足の括弧": len([x for x in re.findall(r"（[^（）]{1,30}）", joined) if not re.fullmatch(r"[ぁ-んー]{1,12}", x)]),
         "ていく/てゆく": f"{len(re.findall(r'ていく', joined))}/{len(re.findall(r'てゆく', joined))}",
@@ -205,6 +214,7 @@ THRESHOLDS = {
     "ます形短文3連続": (">=1 は短文区切りでの文末の単調な連続の候補", lambda v, r: v >= 1),
     "箇条書きの最長項目": (">=120字 は項目の長すぎる候補", lambda v, r: v >= 120),
     "箇条書きの2文以上の項目": (">=2 は項目が文になっている候補", lambda v, r: v >= 2),
+    "見出し化した冒頭の長い項目": (">=1 は項目の形と中身のずれの候補", lambda v, r: v >= 1),
     "読み仮名風の括弧": ("補足の括弧と混在していたら、ルビ記法との取り違え候補", lambda v, r: v >= 2 and r.get("補足の括弧", 0) >= 2),
     "誇張語彙": (">=3 は誇張と意義づけの候補", lambda v, r: v >= 3),
     "感嘆符": (">=5 は温度の候補", lambda v, r: v >= 5),
