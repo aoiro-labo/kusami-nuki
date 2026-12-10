@@ -7,6 +7,9 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 ## 参考元
 
 - [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)：リポジトリ構成と検証の進め方を参考にした。スキル定義を `skills/<name>/SKILL.md` に置く構成、Before → After の例で示す方法、推敲前後を比べて意味の変化を点検する検証（evals）の考え方と、意味保持を最優先にする手順・照合の進め方を取り入れた。A/B 画面の着想も同リポジトリの A/B 比較から。実装と文言は独自。非生物主語・比喩動詞、述語の消失、直訳調の観点も取り込んだ
+- [AnIT012/nihongo](https://github.com/AnIT012/nihongo)：推敲の前と後を比べ、数値・否定・確かさ・強さ・程度の言葉が変わった文を見つける考え方を参考にした。意味のズレを機械的に候補にする検査と、本人の確認を挟む運用の参考にしている
+- [coji/natural-japanese](https://github.com/coji/natural-japanese)：読者に応じた編集、専門用語や条件の保持の観点を参考にした
+- [japanese-tech-writing](https://gist.github.com/k16shikano/fd287c3133457c4fd8f5601d34aa817d) / [cognitive-rhythm-writing](https://gist.github.com/k16shikano/eb2929f13ed19c97188393d297be8432)：文の長さ、区切り方、リズムの扱いを参考にした
 - [blader/humanizer](https://github.com/blader/humanizer)：「XではなくY」「一行の決めゼリフで締める」など、AIっぽさの兆候の整理を取り入れた
 - minorun365 氏の [Qiita 記事「手書きをやめた途端、ブログが全部AI臭くなったあなたへ！ マシにする方法教えます」](https://qiita.com/minorun365/items/faa50b7662b86e1df29c)：言い回しを具体的な値や事実に置き換える観点を取り入れた
 - veltrea 氏の [note 記事「ブログ界隈に広がるAIスロップ」](https://note.com/veltrea/n/n13bfdc877924)：「できる」と「できそう」を混ぜない、前提条件を明示する観点を取り入れた
@@ -17,3 +20,5 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 - ttaniguchi 氏の [Zenn 記事「AIが書く量を増やすより、AIスロップを減らしたい」](https://zenn.dev/ttaniguchi/articles/ai-prompting-next)：内容が正しくても読み手の判断に使いにくい成果物はスロップだという観点を、薄さの判定に取り入れた
 - inukai-masanori 氏の [Qiita 記事「AIを介したやり取りは、放っておくとAI Slopを加速させるかも」](https://qiita.com/inukai-masanori/items/141e960b0bab8015bdae)：全部が同じ温度感で並んで本題が埋もれるという観点を、温度と着地の均一さとして取り入れた
 - peryton 氏の [note 記事「AIが書いた文章は、ほんとうにゴミなのか？」](https://note.com/nice_loris4267/n/nfa3f4e08a8ae)：スロップは理路が薄いまま補助線だけが増えた文章だという整理を取り入れた。薄さの判定で、補助線が理路を支えているかを見る
+
+学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は [docs/research.md](docs/research.md) にまとめている。

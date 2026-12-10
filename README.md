@@ -289,9 +289,9 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 └── README.md
 ```
 
-## オンライン A/B
+## A/B とレビュー
 
-現在はローカルの [evals/ab/](evals/ab/) と [evals/corpus/review.py](evals/corpus/review.py) を使っています。
+ローカルの A/B は [evals/ab/](evals/ab/)、行単位のレビューは [evals/corpus/review.py](evals/corpus/review.py) にあります。A/B は左右ランダム・ブラインドで行い、結果は勝ち数だけでなく、位置の偏りと信頼区間も見ます。
 
 ## 編集方針
 
