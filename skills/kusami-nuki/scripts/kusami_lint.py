@@ -63,7 +63,7 @@ def lint_lines(lines):
             start = max(body.rfind("。", 0, m.start()), body.rfind("、", 0, m.start()), body.rfind("「", 0, m.start()), body.rfind("（", 0, m.start()), body.rfind("：", 0, m.start()))
             topic = body[start + 1:m.start()]
             limit = 10 if m.group(0).startswith("も") else 6
-            if 1 <= len(topic) <= limit and not re.search(r"(こそ|しか|さえ|に|へ|と|から|まで|より|て)$", topic):
+            if 1 <= len(topic) <= limit and "（" not in topic and "）" not in topic and not re.search(r"(こそ|しか|さえ|に|へ|と|から|まで|より|て)$", topic):
                 findings.append({"line": i, "kind": "短い主題の読点", "match": topic + m.group(0), "note": "短い主題の後の読点は間のためだけの読点になっていないか"})
         # 読み仮名風の括弧と補足の括弧の混在は行単位でも拾う
         readings = re.findall(r"（[ぁ-んー]{1,12}）", text)
