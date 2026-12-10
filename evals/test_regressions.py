@@ -263,6 +263,38 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("### **午後七時の忘れ物**\n")]
         self.assertIn("見出し内の太字", kinds)
 
+    def test_halfwidth_dialogue_quote_is_not_narrative(self):
+        kinds = [f["kind"] for f in lint("｢おはよう｣\n")]
+        self.assertNotIn("地の文の鉤括弧", kinds)
+
+    def test_halfwidth_concept_quote_is_narrative(self):
+        kinds = [f["kind"] for f in lint("これは｢記録｣という語だ。\n")]
+        self.assertIn("地の文の鉤括弧", kinds)
+
+    def test_halfwidth_dialogue_final_period_is_flagged(self):
+        kinds = [f["kind"] for f in lint("｢そうだ。｣と言った。\n")]
+        self.assertIn("会話の末尾の句点", kinds)
+
+    def test_sentence_initial_connective_is_flagged(self):
+        kinds = [f["kind"] for f in lint("そして、歩いた。そうして、帰った。\n")]
+        self.assertIn("文頭の接続詞", kinds)
+
+    def test_hedge_is_flagged(self):
+        kinds = [f["kind"] for f in lint("そうなのかもしれない。\n")]
+        self.assertIn("言い切りを避ける", kinds)
+
+    def test_consequence_cliche_is_flagged(self):
+        kinds = [f["kind"] for f in lint("遠回りをすることになった。\n")]
+        self.assertIn("帰結の定型", kinds)
+
+    def test_body_language_cliche_is_flagged(self):
+        kinds = [f["kind"] for f in lint("彼はため息をついた。\n")]
+        self.assertIn("動作の定型", kinds)
+
+    def test_symbol_separator_is_flagged(self):
+        kinds = [f["kind"] for f in lint("◇◇\n")]
+        self.assertIn("区切り記号", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

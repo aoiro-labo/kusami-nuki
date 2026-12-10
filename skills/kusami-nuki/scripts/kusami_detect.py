@@ -46,7 +46,7 @@ def is_dialogue_quote(text: str, match: re.Match) -> bool:
 def narrative_quote_count(para: str) -> int:
     return sum(
         1
-        for m in re.finditer(r"「[^」]{1,40}」", para)
+        for m in re.finditer(r"(?:「[^」]{1,40}」|｢[^｣]{1,40}｣)", para)
         if not is_dialogue_quote(para, m)
     )
 
