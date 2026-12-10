@@ -376,6 +376,33 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("テスト\n\n【制度の名前】に申し込めるかを確かめたいので、下調べをしてください。\n")]
         self.assertNotIn("釣り見出し", kinds)
 
+    def test_sns_promo_variants_are_flagged(self):
+        text = (
+            "【36時間限定】配ります。いいね・リポストで受け取れます。\n"
+            "いつでも見返せるように【保存】してください。保存推奨です。\n"
+            "コメント欄で教えてください。フォローもよろしくお願いします。\n"
+        )
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertGreaterEqual(kinds.count("宣伝の締め"), 3)
+
+    def test_fear_and_ease_appeals_are_flagged(self):
+        text = (
+            "これ気づいてない人多いですが、書かせてる人の9割が同じところでバレてます。\n"
+            "知らないまま使うと性能の半分も引き出せません。日給495万円稼げる件です。\n"
+            "コピペ5秒で、絵心は1ミリも要りません。AIに丸投げしてください。\n"
+        )
+        kinds = {f["kind"] for f in lint(text)}
+        self.assertIn("不安の訴求", kinds)
+        self.assertIn("手軽さの誇張", kinds)
+
+    def test_decorated_separators_are_flagged(self):
+        kinds = [f["kind"] for f in lint("════════════\n見出し\n━━ 最初に知っておく3大用語 ━━\n")]
+        self.assertGreaterEqual(kinds.count("区切り記号"), 2)
+
+    def test_double_bracket_limited_heading_is_flagged(self):
+        kinds = [f["kind"] for f in lint("【【完全保存版】無料特典を配布します】\n")]
+        self.assertIn("釣り見出し", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

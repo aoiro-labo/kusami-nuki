@@ -8,7 +8,7 @@
     "detect_categories": 4
   },
   "docs/article-slop.md": {
-    "lint": 44,
+    "lint": 89,
     "detect_categories": 5
   },
   "docs/development.md": {
@@ -16,11 +16,11 @@
     "detect_categories": 2
   },
   "docs/evaluation.md": {
-    "lint": 19,
+    "lint": 18,
     "detect_categories": 5
   },
   "docs/limitations.md": {
-    "lint": 30,
+    "lint": 34,
     "detect_categories": 7
   },
   "docs/research.md": {
@@ -56,7 +56,7 @@
     "detect_categories": 10
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 368,
+    "lint": 400,
     "detect_categories": 13
   }
 }
