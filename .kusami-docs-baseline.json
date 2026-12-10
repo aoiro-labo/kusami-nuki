@@ -3,12 +3,16 @@
     "lint": 0,
     "detect_categories": 7
   },
+  "CREDITS.md": {
+    "lint": 11,
+    "detect_categories": 5
+  },
   "docs/development.md": {
     "lint": 0,
     "detect_categories": 1
   },
   "docs/limitations.md": {
-    "lint": 10,
+    "lint": 11,
     "detect_categories": 3
   },
   "docs/style-profile-prompt.md": {
@@ -21,19 +25,19 @@
   },
   "evals/corpus/raw/README.md": {
     "lint": 0,
-    "detect_categories": 2
+    "detect_categories": 3
   },
   "evals/corpus/README.md": {
     "lint": 3,
-    "detect_categories": 5
+    "detect_categories": 4
   },
   "evals/README.md": {
     "lint": 4,
     "detect_categories": 6
   },
   "README.md": {
-    "lint": 30,
-    "detect_categories": 8
+    "lint": 19,
+    "detect_categories": 6
   },
   "skills/kusami-nuki/SKILL.md": {
     "lint": 193,

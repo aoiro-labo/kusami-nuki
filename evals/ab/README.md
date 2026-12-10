@@ -1,6 +1,6 @@
 # A/B 読み比べツール
 
-A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) の A/B 比較ツール（MIT）。文言・レイアウト・実装は独自です（[CREDITS.md](../../CREDITS.md)）。
+A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) の A/B 比較ツール（MIT）から得ています。文言・レイアウト・実装は独自です（[CREDITS.md](../../CREDITS.md)）。
 
 2つの文を左右ランダムに並べ、どちらがよいかを理由つきで記録するためのローカルツールです。どちらが元の A/B かは、記録するまで表示しません。点数や合否は出しません。どの型を許容するか、どの基準を重視するかは、使う人が決めます。
 

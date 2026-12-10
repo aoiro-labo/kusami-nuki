@@ -4,12 +4,12 @@ DeepSeek V4.1 Flash（このセッション）が素の状態で書いた文章�
 
 ## 構成
 
-- `index.json`: メタデータ。本文の文字数もここに入る。
-- `<id>.md`: 素の本文。
-- `<id>.applied.md`: kusami-nuki を適用した本文（一部）。
-- `build_index.py`: `index.json` の再生成。
-- `review.py`: 行単位のフィードバックツール。
-- `feedback.jsonl`: フィードバックの保存先（実行時に作られる）。
+- `index.json`: メタデータです。本文の文字数もここに入ります。
+- `<id>.md`: 素の本文です。
+- `<id>.applied.md`: kusami-nuki を適用した本文です（一部）。
+- `build_index.py`: `index.json` を再生成します。
+- `review.py`: 行単位のフィードバックツールです。
+- `feedback.jsonl`: フィードバックの保存先です（実行時に作られます）。
 
 ## index.json の項目
 

@@ -25,6 +25,7 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 
 DOC_GLOBS = [
     "README.md",
+    "CREDITS.md",
     "CHANGELOG.md",
     "docs/**/*.md",
     "evals/**/README.md",

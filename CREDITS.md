@@ -2,10 +2,18 @@
 
 ## A/B 画面
 
-A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) の A/B 比較ツールから。yomiyasu は MIT License。
+A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) の A/B 比較ツール（MIT）から得ている。文言・レイアウト・実装は独自。差分の色付け、回答状況、理由とタグの記録、終了後の集計は kusami-nuki 側の実装。
 
-kusami-nuki の A/B 画面は、文言・レイアウト・実装を独自に作成している。yomiyasu のコードや文言をコピーしたものではない。差分の色付け、回答状況、理由とタグの記録、終了後の集計、オンライン版の Turnstile / D1 / レート制限は kusami-nuki 側の実装。
+## 参考元
 
-## その他
-
-その他の参考元は README の「謝辞・参考文献」にまとめている。
+- [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)：リポジトリ構成と検証の進め方を参考にした。スキル定義を `skills/<name>/SKILL.md` に置く構成、Before → After の例で示す方法、推敲前後を比べて意味の変化を点検する検証（evals）の考え方と、意味保持を最優先にする手順・照合の進め方を取り入れた。A/B 画面の着想も同リポジトリの A/B 比較から。実装と文言は独自。非生物主語・比喩動詞、述語の消失、直訳調の観点も取り込んだ
+- [blader/humanizer](https://github.com/blader/humanizer)：「XではなくY」「一行の決めゼリフで締める」など、AIっぽさの兆候の整理を取り入れた
+- minorun365 氏の [Qiita 記事「手書きをやめた途端、ブログが全部AI臭くなったあなたへ！ マシにする方法教えます」](https://qiita.com/minorun365/items/faa50b7662b86e1df29c)：言い回しを具体的な値や事実に置き換える観点を取り入れた
+- veltrea 氏の [note 記事「ブログ界隈に広がるAIスロップ」](https://note.com/veltrea/n/n13bfdc877924)：「できる」と「できそう」を混ぜない、前提条件を明示する観点を取り入れた
+- st43 氏の [Zenn 記事「ドキュメントのAI Slopを抑止するためのSkillつくってあんま意味なかったので消した」](https://zenn.dev/st43/articles/a4eaee738d4626)と、記事が引く論文 [Measuring AI "Slop" in Text (2025)](https://arxiv.org/abs/2509.19163)：長さに対して中身が薄い段落と本題から外れた堆積の観点と、LLM の自己判定はスロップを過小評価するという前提を取り入れた
+- watany 氏の [Qiita 記事「AIエージェントがあれば技術書なんてすぐ書けるでしょ、と思ったが無理だった」](https://qiita.com/watany/items/11358e8e8966d5e48a09)：輸入された記法（emダッシュ、コロン付き箇条書き）の観点と、型を機械的に刈り取ると別の偏りの単調な文章になるという注意を取り入れた
+- よしむら氏の [note 記事「AI SLOPに苦言する私が自分のnoteを調べてみた」](https://note.com/datamanagement/n/n9469a562b169)：文の長さの均質化（変動係数）、読点間隔、段落冒頭の接続詞の増加という、形態素解析で測れる変化を取り入れた
+- [iKora128/stop-ai-slop-jp](https://github.com/iKora128/stop-ai-slop-jp)：全段落が同じ長さ・同じ着地になる均質化の観点が、文長CV の検出と重なることを確認した
+- ttaniguchi 氏の [Zenn 記事「AIが書く量を増やすより、AIスロップを減らしたい」](https://zenn.dev/ttaniguchi/articles/ai-prompting-next)：内容が正しくても読み手の判断に使いにくい成果物はスロップだという観点を、薄さの判定に取り入れた
+- inukai-masanori 氏の [Qiita 記事「AIを介したやり取りは、放っておくとAI Slopを加速させるかも」](https://qiita.com/inukai-masanori/items/141e960b0bab8015bdae)：全部が同じ温度感で並んで本題が埋もれるという観点を、温度と着地の均一さとして取り入れた
+- peryton 氏の [note 記事「AIが書いた文章は、ほんとうにゴミなのか？」](https://note.com/nice_loris4267/n/nfa3f4e08a8ae)：スロップは理路が薄いまま補助線だけが増えた文章だという整理を取り入れた。薄さの判定で、補助線が理路を支えているかを見る
