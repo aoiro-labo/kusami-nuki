@@ -509,6 +509,31 @@
       "created_at": "2026-12-10",
       "prompt": "起承転結のある小説を3000文字程度で書いてください",
       "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
+    },
+    {
+      "id": "story-kishotenketsu-3000-claude",
+      "file": "story-kishotenketsu-3000-claude.md",
+      "applied_file": null,
+      "model": "claude-sonnet-5.5-effort-medium",
+      "generator": "user-prompt",
+      "genre": "小説",
+      "subgenre": "掌編",
+      "style": "だ・である",
+      "tone": "静か",
+      "tendency": [
+        "起承転結",
+        "構成ラベル",
+        "文通",
+        "既視感"
+      ],
+      "length_target": "3000",
+      "chars": 1908,
+      "lines": 37,
+      "applied_chars": null,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "起承転結のある小説を3000文字程度で書いてください",
+      "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成"
     }
   ]
 }

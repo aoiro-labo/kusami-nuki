@@ -98,6 +98,19 @@ EXTERNAL_META = [
         "prompt": "起承転結のある小説を3000文字程度で書いてください",
         "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
     },
+    {
+        "item_id": "story-kishotenketsu-3000-claude",
+        "model": "claude-sonnet-5.5-effort-medium",
+        "generator": "user-prompt",
+        "genre": "小説",
+        "subgenre": "掌編",
+        "style": "だ・である",
+        "tone": "静か",
+        "tendency": ["起承転結", "構成ラベル", "文通", "既視感"],
+        "target": "3000",
+        "prompt": "起承転結のある小説を3000文字程度で書いてください",
+        "notes": "モデル名・effortはユーザー指定。ユーザーが同一プロンプトで生成",
+    },
 ]
 
 
