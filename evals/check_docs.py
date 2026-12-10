@@ -33,10 +33,21 @@ DOC_GLOBS = [
 ]
 
 
+IGNORE_PARTS = {"node_modules", ".git", ".cloudflare", "dist", ".wrangler"}
+
+
 def docs() -> list[Path]:
     found: set[Path] = set()
     for pattern in DOC_GLOBS:
-        found.update(p.resolve() for p in ROOT.glob(pattern) if p.is_file())
+        for path in ROOT.glob(pattern):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(ROOT)
+            if IGNORE_PARTS & set(rel.parts):
+                continue
+            if any(part.startswith(".") for part in rel.parts):
+                continue
+            found.add(path.resolve())
     return sorted(found)
 
 
