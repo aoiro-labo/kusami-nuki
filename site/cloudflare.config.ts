@@ -7,8 +7,8 @@ export default defineConfig({
 		compatibilityDate: "2026-12-07",
 		entrypoint,
 		env: {
-			DB: bindings.d1({ name: "kusami-ab" }),
-			AI: bindings.ai(),
+			DB: bindings.d1({ name: "kusami-ab", dev: { remote: false } }),
+			AI: bindings.ai({ dev: { remote: false } }),
 			TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGo1-5FoQzgvnAax"),
 			TURNSTILE_SECRET: bindings.secret(),
 			SESSION_SECRET: bindings.secret(),
