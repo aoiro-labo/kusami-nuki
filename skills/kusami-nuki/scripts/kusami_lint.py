@@ -15,6 +15,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Optional
 
 
 SPEECH_VERBS = (
@@ -107,7 +108,7 @@ METAPHOR_HEADING = re.compile(
 SENTENCE_ENDINGS = ("でしょう", "だろう", "でした", "ました", "ですね", "ます", "です", "である", "だ")
 
 
-def sentence_end_group(sentence: str) -> str | None:
+def sentence_end_group(sentence: str) -> Optional[str]:
     stripped = sentence.strip().rstrip("。！？!? 　")
     for name in SENTENCE_ENDINGS:
         if stripped.endswith(name):
