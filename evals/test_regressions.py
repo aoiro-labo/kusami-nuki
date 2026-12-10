@@ -299,6 +299,10 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("### **起**\n")]
         self.assertIn("構成ラベル", kinds)
 
+    def test_bold_structure_label_is_flagged(self):
+        kinds = [f["kind"] for f in lint("**起**\n")]
+        self.assertIn("構成ラベル", kinds)
+
     def test_familiar_props_are_flagged(self):
         metrics = detect("駅の忘れ物センターで、懐中時計と手紙と写真の入ったトランクを見つけた。\n")
         self.assertGreaterEqual(metrics["定番の小道具"], 5)
