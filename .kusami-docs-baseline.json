@@ -16,7 +16,7 @@
     "detect_categories": 5
   },
   "evals/ab/README.md": {
-    "lint": 5,
+    "lint": 6,
     "detect_categories": 3
   },
   "evals/corpus/README.md": {
