@@ -8,6 +8,13 @@
 - 出力の em dash が cp932 のコンソールで UnicodeEncodeError になる問題を直した。stdout/stderr を UTF-8 に切り替える。
 - evals/run_evals.py が子プロセスの出力を cp932 で復号して落ちる問題を直した。UTF-8 を明示する。
 - evals/test_regressions.py を追加した。セリフ判定、引用内の読点、近接反復の重複、cp932 環境での実行を確認する。
+- evals/corpus/ に境界値コーパス（セリフ、括弧内の読点、慣用句、用語の引用）を追加し、回帰テストで検査するようにした。
+- ドキュメントの自己校閲をコミット前に必ず行うため、evals/check_docs.py、候補数のベースライン（.kusami-docs-baseline.json）、.githooks/pre-commit、GitHub Actions の CI を追加した。候補が増えたら、言及か使用かを見分けるまでコミットが止まる。
+- docs/development.md を追加し、yomiyasu の開発の進め方（意味の保持、境界値コーパス、点数を目的にしない、指示文自身の検査）を参考にした手順をまとめた。
+- evals/ab/ に、左右ランダム・ブラインドの A/B ツール（ab_test.py）、生成フォルダからペアを作る make_pairs.py、モデル別の傾向を集計する model_stats.py、集計用 summarize.py を追加した。点数は出さず、判定基準は使う人が決める。
+- docs/development.md に、多モデル・多ジャンルの生成と A/B の進め方を追加した。
+- evals/ab/pipeline.py と run.bat を追加し、生成→適用→ペア作成→A/B→集計を1コマンドで回せるようにした。判断だけを人が行う。
+- A/B 画面に「終了して集計」を追加した。押すとサーバーが止まり、pipeline 経由なら集計とモデル別の傾向が表示される。
 - SKILL.md の metadata.version が 2.0.0 のままだったのを 2.37.0 に合わせた。
 
 ## 2.37.0 - 2026-12-10

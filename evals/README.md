@@ -24,9 +24,15 @@
 | case-07 | 意図的に仕込んだスロップの検出と修正（告知文） |
 | case-08 | 驚き屋風の誇張文体の検出と修正（架空ツールの紹介文） |
 
-## 回帰テスト
+## 回帰テストと境界コーパス
 
-検出スクリプトの誤検出と環境依存は、`python3 evals/test_regressions.py` で確認する。セリフの「」を地の文として拾わないこと、引用内の読点を候補にしないこと、近接反復が窓ずれで水増しされないこと、cp932 のコンソールでも落ちないことを見る。
+検出スクリプトの誤検出と環境依存は、`python3 evals/test_regressions.py` で確認する。セリフの「」を地の文として拾わないこと、引用内の読点を候補にしないこと、近接反復が窓ずれで水増しされないこと、cp932 のコンソールでも落ちないことを見る。日常語・慣用句・セリフ・引用の短い文書は `evals/corpus/` に置き、`BoundaryCorpusTest` が検査する。
+
+## ドキュメントの自己校閲
+
+README、CHANGELOG、docs、evals/README、SKILL.md は、コミット前に `python3 evals/check_docs.py` で点検する。候補数は `.kusami-docs-baseline.json` と比べ、増えていたら `--strict` が失敗する。候補には型の名前への言及も含まれるので、増えた分を読んで言及か使用かを見分け、使用を直したときと言及として残すときだけ `--update-baseline` で更新する。
+
+`git config core.hooksPath .githooks` を設定すると、pre-commit で `check_docs.py --strict` と `test_regressions.py` が走る。GitHub Actions でも同じ検査を回す。
 
 ## 仕込み検証（case-05〜07）について
 

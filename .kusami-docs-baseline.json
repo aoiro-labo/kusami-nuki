@@ -1,0 +1,38 @@
+{
+  "CHANGELOG.md": {
+    "lint": 138,
+    "detect_categories": 10
+  },
+  "docs/development.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "docs/limitations.md": {
+    "lint": 8,
+    "detect_categories": 5
+  },
+  "docs/style-profile-prompt.md": {
+    "lint": 12,
+    "detect_categories": 5
+  },
+  "evals/ab/README.md": {
+    "lint": 5,
+    "detect_categories": 3
+  },
+  "evals/corpus/README.md": {
+    "lint": 3,
+    "detect_categories": 5
+  },
+  "evals/README.md": {
+    "lint": 4,
+    "detect_categories": 6
+  },
+  "README.md": {
+    "lint": 30,
+    "detect_categories": 7
+  },
+  "skills/kusami-nuki/SKILL.md": {
+    "lint": 174,
+    "detect_categories": 8
+  }
+}

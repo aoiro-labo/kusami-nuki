@@ -89,6 +89,26 @@ class NearRepeatTest(unittest.TestCase):
         self.assertTrue(metrics["反復フレーズ上位"][0].startswith("問題はありませんでした"))
 
 
+CORPUS = ROOT / "evals/corpus"
+
+
+class BoundaryCorpusTest(unittest.TestCase):
+    def test_clean_corpus_has_no_lint_candidates(self):
+        for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md"):
+            with self.subTest(name=name):
+                findings = lint((CORPUS / name).read_text(encoding="utf-8"))
+                self.assertEqual([], findings, name)
+
+    def test_quote_corpus_keeps_narrative_quote_candidates(self):
+        findings = lint((CORPUS / "natural_quotes.md").read_text(encoding="utf-8"))
+        self.assertTrue(findings)
+        self.assertTrue(all(f["kind"] == "地の文の鉤括弧" for f in findings))
+
+    def test_dialogue_corpus_has_no_narrative_quote_metric(self):
+        metrics = detect((CORPUS / "natural_dialogue.md").read_text(encoding="utf-8"))
+        self.assertEqual(0.0, metrics["地の文の鉤括弧/1000字"])
+
+
 class EncodingTest(unittest.TestCase):
     def test_cp932_console_does_not_crash(self):
         env = dict(ENV, PYTHONIOENCODING="cp932")

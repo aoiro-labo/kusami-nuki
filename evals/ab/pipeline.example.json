@@ -1,0 +1,48 @@
+{
+  "models": ["model-a", "model-b"],
+  "cases": [
+    {
+      "id": "blog-short",
+      "genre": "ブログ",
+      "length": "600",
+      "prompt": "ブログ記事を書いてください。テーマは『小さなメモアプリを1か月使った感想』。600字程度。"
+    },
+    {
+      "id": "blog-long",
+      "genre": "ブログ",
+      "length": "2000",
+      "prompt": "ブログ記事を書いてください。テーマは『小さなメモアプリを1か月使った感想』。2000字程度。"
+    },
+    {
+      "id": "novel-short",
+      "genre": "小説",
+      "length": "1200",
+      "prompt": "短編小説を書いてください。テーマは『火曜の夜のコンビニ』。1200字程度。"
+    },
+    {
+      "id": "report",
+      "genre": "報告",
+      "length": "800",
+      "prompt": "社内報告書を書いてください。テーマは『ナレッジ基盤の移行作業』。800字程度。"
+    },
+    {
+      "id": "announcement",
+      "genre": "告知",
+      "length": "600",
+      "prompt": "新機能の告知文を書いてください。機能名は『Synapse Notes』。600字程度。"
+    },
+    {
+      "id": "tweet",
+      "genre": "ツイート",
+      "length": "300",
+      "prompt": "X の投稿文を書いてください。テーマは『メモアプリを乗り換えた感想』。300字程度。"
+    }
+  ],
+  "generate_command": ["opencode", "run", "--model", "{model}", "{prompt}"],
+  "apply_command": ["opencode", "run", "--model", "{model}", "次の文章を kusami-nuki で校閲し、本文だけを返してください。\n\n{input}"],
+  "output_root": "evals/corpus/generated",
+  "pairs_out": "evals/ab/pairs.generated.json",
+  "results_dir": "evals/ab/results",
+  "report_dir": "evals/ab/reports",
+  "port": 8765
+}

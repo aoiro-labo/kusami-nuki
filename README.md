@@ -238,8 +238,9 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 │           ├── kusami_diff.py   校閲前後の段落単位の差分の要約
 │           ├── kusami_lint.py   行番号つきの候補一覧
 │           └── kusami_corpus.py コーパス比較（言い回しの既視感率と、ありふれた文の候補）
-├── evals/                   検証ケース（Before と期待値）
+├── evals/                   検証ケース、回帰テスト、境界コーパス、A/B、ドキュメント点検
 ├── docs/
+│   ├── development.md       開発の進め方
 │   └── limitations.md       限界の詳細
 ├── CHANGELOG.md
 ├── LICENSE
@@ -249,6 +250,10 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 ## 編集方針
 
 このリポジトリの文章（README、SKILL.md、docs、evals の期待値、CHANGELOG）は、サンプルとして原文のまま残すもの（evals の Before など）を除き、コミットする前に kusami-nuki 自身で校閲する。
+
+変更したドキュメントには `python3 evals/check_docs.py` をかけ、lint と detect の候補が増えていないか確認する。候補が増えたら、その箇所を読んで言及か使用かを見分ける。使用なら直し、言及なら `--update-baseline` で基準に加える。`git config core.hooksPath .githooks` を設定すると、pre-commit で同じ検査と回帰テストが走る。GitHub Actions でも同じ検査を回す。
+
+開発の進め方と、yomiyasu から取り入れた考え方は [docs/development.md](docs/development.md) にまとめている。
 
 ## 謝辞・参考文献
 
