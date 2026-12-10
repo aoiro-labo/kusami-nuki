@@ -163,6 +163,16 @@ class YomiyasuParityTest(unittest.TestCase):
         flags = detect("完了🚨\n")["候補カテゴリ数"]
         self.assertGreaterEqual(flags, 1)
 
+    def test_connective_bias_is_flagged(self):
+        metrics = detect("しかし、Aだ。また、Bだ。しかし、Cだ。また、Dだ。一方、Eだ。\n")
+        self.assertLessEqual(metrics["接続詞の種類数"], 3)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
+    def test_uniform_paragraph_length_is_flagged(self):
+        metrics = detect("あ" * 40 + "。\n\n" + "い" * 40 + "。\n\n" + "う" * 40 + "。\n\n" + "え" * 40 + "。\n")
+        self.assertLess(metrics["段落長CV"], 0.35)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

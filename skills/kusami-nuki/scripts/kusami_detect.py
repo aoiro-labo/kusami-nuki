@@ -162,6 +162,17 @@ def analyze(text: str) -> dict:
         if len(sent_lens) > 2 and statistics.mean(sent_lens) > 0
         else 0.0
     )
+    para_lens = [len(p) for p in paras]
+    para_cv = (
+        statistics.pstdev(para_lens) / statistics.mean(para_lens)
+        if len(para_lens) > 3 and statistics.mean(para_lens) > 0
+        else 0.0
+    )
+    connectives = re.findall(
+        r"しかし|だが|そして|すると|だから|でも|また|一方|つまり|例えば|なお|ただし|"
+        r"あるいは|ただ|しかも|それで|そこで|ところが|ゆえに|したがって",
+        joined,
+    )
     comma_interval = n_chars / joined.count("、") if joined.count("、") else 0
     conj_paras = sum(
         1
@@ -231,6 +242,9 @@ def analyze(text: str) -> dict:
     return {
         "段落数": len(paras),
         "文長CV": round(cv, 2),
+        "段落長CV": round(para_cv, 2),
+        "接続詞の種類数": len(set(connectives)),
+        "接続詞の合計": len(connectives),
         "読点間隔": round(comma_interval, 1),
         "段落冒頭の接続詞率": round(conj_paras / max(len(paras), 1), 2),
         "空行率%": round(100 * blanks / max(len(lines), 1), 1),
@@ -305,6 +319,8 @@ THRESHOLDS = {
     "近接反復/1000字": (">=2.5 は候補（フレーズ一覧を目視確認）", lambda v, r: v >= 2.5),
     "格言・決め台詞候補": (">=3 は候補", lambda v, r: v >= 3),
     "文長CV": ("<0.50 は均質化の候補（手書きの文章では0.6前後が観測されている）", lambda v, r: 0 < v < 0.50),
+    "段落長CV": ("<0.35 は段落長の均一化の候補", lambda v, r: v < 0.35 and r["段落数"] >= 4),
+    "接続詞の種類数": ("接続詞が4回以上で種類が3以下なら偏りの候補", lambda v, r: r["接続詞の合計"] >= 4 and v <= 3),
     "段落冒頭の接続詞率": (">=0.15 は候補（会話の多い文章では薄まる）", lambda v, r: v >= 0.15),
     "句点の後の括弧": (">=2 は置き場の候補", lambda v, r: v >= 2),
     "地の文の鉤括弧/1000字": (">=1.5 は多用の候補", lambda v, r: v >= 1.5),
