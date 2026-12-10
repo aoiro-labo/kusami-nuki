@@ -13,7 +13,11 @@
   },
   "docs/limitations.md": {
     "lint": 17,
-    "detect_categories": 4
+    "detect_categories": 5
+  },
+  "docs/research.md": {
+    "lint": 21,
+    "detect_categories": 3
   },
   "docs/style-profile-prompt.md": {
     "lint": 13,
@@ -36,8 +40,8 @@
     "detect_categories": 6
   },
   "README.md": {
-    "lint": 21,
-    "detect_categories": 6
+    "lint": 20,
+    "detect_categories": 7
   },
   "skills/kusami-nuki/SKILL.md": {
     "lint": 216,

@@ -11,8 +11,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """二項比率の Wilson 信頼区間。件数が少ないときの点推定を補う。"""
+    if n <= 0:
+        return (0.0, 0.0)
+    p = k / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return (max(0.0, center - margin), min(1.0, center + margin))
 
 
 def load_rows(paths: list[Path]) -> list[dict]:
@@ -61,6 +73,8 @@ def main() -> int:
             tags[tag] += 1
 
     total = len(rows)
+    decided_labels = labels.get("a", 0) + labels.get("b", 0)
+    decided_positions = positions.get("left", 0) + positions.get("right", 0)
     summary = {
         "total": total,
         "labels": dict(labels),
@@ -72,6 +86,12 @@ def main() -> int:
             "right_rate": round(positions.get("right", 0) / total, 3),
             "tie_rate": round(positions.get("tie", 0) / total, 3),
         },
+        "ci95": {
+            "a_win": [round(v, 3) for v in wilson(labels.get("a", 0), decided_labels)],
+            "b_win": [round(v, 3) for v in wilson(labels.get("b", 0), decided_labels)],
+            "left": [round(v, 3) for v in wilson(positions.get("left", 0), decided_positions)],
+            "right": [round(v, 3) for v in wilson(positions.get("right", 0), decided_positions)],
+        },
     }
 
     if args.json:
@@ -81,11 +101,24 @@ def main() -> int:
     print(f"記録数: {total}")
     print(f"  A がよい: {labels.get('a', 0)} / B がよい: {labels.get('b', 0)} / 引き分け: {labels.get('tie', 0)}")
     print(f"  左を選択: {positions.get('left', 0)} / 右を選択: {positions.get('right', 0)} / 引き分け: {positions.get('tie', 0)}")
+    if decided_labels:
+        a_lo, a_hi = wilson(labels.get("a", 0), decided_labels)
+        b_lo, b_hi = wilson(labels.get("b", 0), decided_labels)
+        print(
+            f"  A の勝率: {labels.get('a', 0) / decided_labels:.0%} "
+            f"(95% CI {a_lo:.0%}-{a_hi:.0%}) / "
+            f"B: {labels.get('b', 0) / decided_labels:.0%} (95% CI {b_lo:.0%}-{b_hi:.0%})"
+        )
     left = positions.get("left", 0)
     right = positions.get("right", 0)
     decided = left + right
     if decided:
-        print(f"  位置の偏り: 左 {left / decided:.0%} / 右 {right / decided:.0%}（引き分けを除く）")
+        l_lo, l_hi = wilson(left, decided)
+        r_lo, r_hi = wilson(right, decided)
+        print(
+            f"  位置の偏り: 左 {left / decided:.0%} (95% CI {l_lo:.0%}-{l_hi:.0%}) / "
+            f"右 {right / decided:.0%} (95% CI {r_lo:.0%}-{r_hi:.0%})（引き分けを除く）"
+        )
     if genres:
         print("\nジャンル別")
         for genre, counts in sorted(genres.items()):
