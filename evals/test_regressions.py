@@ -105,6 +105,18 @@ class YomiyasuLayerTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("検討することが可能です。\n")]
         self.assertIn("直訳調", kinds)
 
+    def test_bold_label_is_flagged(self):
+        kinds = [f["kind"] for f in lint("- **速度**: 速い\n")]
+        self.assertIn("太字ラベル", kinds)
+
+    def test_negation_affirmation_is_flagged(self):
+        kinds = [f["kind"] for f in lint("これは速さではない。むしろ軽さだ。\n")]
+        self.assertIn("否定と肯定の対比", kinds)
+
+    def test_quoted_denial_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("「AではなくB」という型。\n")]
+        self.assertNotIn("否定対比", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

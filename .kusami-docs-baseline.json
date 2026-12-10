@@ -1,7 +1,7 @@
 {
   "CHANGELOG.md": {
     "lint": 0,
-    "detect_categories": 7
+    "detect_categories": 6
   },
   "CREDITS.md": {
     "lint": 11,
@@ -12,11 +12,11 @@
     "detect_categories": 1
   },
   "docs/limitations.md": {
-    "lint": 11,
-    "detect_categories": 3
+    "lint": 17,
+    "detect_categories": 4
   },
   "docs/style-profile-prompt.md": {
-    "lint": 12,
+    "lint": 13,
     "detect_categories": 5
   },
   "evals/ab/README.md": {
@@ -36,11 +36,11 @@
     "detect_categories": 6
   },
   "README.md": {
-    "lint": 19,
+    "lint": 21,
     "detect_categories": 6
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 193,
-    "detect_categories": 9
+    "lint": 216,
+    "detect_categories": 10
   }
 }

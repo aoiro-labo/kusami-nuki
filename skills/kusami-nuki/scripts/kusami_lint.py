@@ -90,6 +90,7 @@ PATTERNS = [
     ("数の宣言", re.compile(r"(ポイント|要点|理由|特徴|魅力)は[0-9０-９一二三四五六七八九]+つ(です|あります)"), "数を宣言する文は中身とまとめるか削れないか"),
     ("比喩動詞", re.compile(r"静かに壊れ|地味に効|じわじわ効|時間を溶か|時間が溶け|(?:仕様|前提|関係|信頼|秩序|空気|議論|計画|方針|文化|組織|プロセス|データ|コード|システム)が[^。]{0,12}(?:壊れ|崩れ|効く|倒れ)|(?:安全|共通|どちらか)側に倒"), "抽象的な主語に身体性の比喩動詞を結びつけていないか"),
     ("直訳調", re.compile(r"することが可能|することができる|という状態にある|という形で|を行うことが|を実施することが"), "直訳調の言い回しを、直接の述語にできないか"),
+    ("太字ラベル", re.compile(r"^\s*(?:[-*]\s*)?\*\*[^*]+\*\*\s*[:：]"), "箇条書きの先頭の太字ラベルとコロンを外せないか"),
     ("短い主題の読点", None, "短い主題の後の「は、」は間のためだけの読点になっていないか"),  # 特殊処理
 ]
 
@@ -114,8 +115,28 @@ def lint_lines(lines):
             else:
                 for m in pat.finditer(text):
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
+        masked = mask_quoted(text)
+        # 引用内は除いて、否定対比を見る
+        for m in re.finditer(r"ではなく", masked):
+            findings.append({"line": i, "kind": "否定対比", "match": m.group(0), "note": "否定してから肯定する対比が連続していないか"})
+        # 否定と肯定を2文に分けた対比（Aではない。むしろBだ。など）
+        sents = [s for s in re.split(r"(?<=[。！？])", masked) if s.strip()]
+        for first, second in zip(sents, sents[1:]):
+            if (
+                re.search(r"(ない|ません|ではない|ではありません)[。！？]?$", first)
+                and re.search(r"(だ|です|である|します|する)[。！？]?$", second)
+                and re.match(r"^\s*(むしろ|逆に|本当は|実は|要は|つまり|ただ|ただし)", second)
+            ):
+                findings.append(
+                    {
+                        "line": i,
+                        "kind": "否定と肯定の対比",
+                        "match": (first + second)[:60],
+                        "note": "否定と肯定を2文に分けず、1文にまとめられないか",
+                    }
+                )
         # 短い主題の「は、」「が、」「も、」は特殊処理（主題の長さを測る）
-        body = re.sub(r"^[-*0-9.\s]+", "", mask_quoted(text))
+        body = re.sub(r"^[-*0-9.\s]+", "", masked)
         for m in re.finditer(r"[はがも]、", body):
             if m.start() > 0 and body[m.start() - 1] in "」』）)":
                 continue
