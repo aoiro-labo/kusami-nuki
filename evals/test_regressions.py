@@ -295,6 +295,15 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("◇◇\n")]
         self.assertIn("区切り記号", kinds)
 
+    def test_structure_label_heading_is_flagged(self):
+        kinds = [f["kind"] for f in lint("### **起**\n")]
+        self.assertIn("構成ラベル", kinds)
+
+    def test_familiar_props_are_flagged(self):
+        metrics = detect("駅の忘れ物センターで、懐中時計と手紙と写真の入ったトランクを見つけた。\n")
+        self.assertGreaterEqual(metrics["定番の小道具"], 5)
+        self.assertGreaterEqual(metrics["候補カテゴリ数"], 1)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

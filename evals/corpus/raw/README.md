@@ -10,7 +10,8 @@
 - `build_index.py`: `index.json` を再生成します。
 - `review.py`: 行単位のフィードバックツールです。
 - `feedback.jsonl`: フィードバックの保存先です（実行時に作られます）。
-- `story-kishotenketsu-gemini.md`、`story-kishotenketsu-chatgpt.md`: 同じプロンプトで生成した比較用の掌編です。モデル名とプロンプトは `index.json` にあります。
+- `story-kishotenketsu-gemini.md`、`story-kishotenketsu-chatgpt.md`: 同じプロンプトで生成した500字の比較用掌編です。モデル名とプロンプトは `index.json` にあります。
+- `story-kishotenketsu-3000-gemini.md`、`story-kishotenketsu-3000-chatgpt.md`: 同じプロンプトで生成した3000字の比較用掌編です。
 
 ## index.json の項目
 

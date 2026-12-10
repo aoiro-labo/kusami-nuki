@@ -59,6 +59,32 @@ EXTERNAL_META = [
         "prompt": "起承転結のある文章を500文字程度で書いてください",
         "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
     },
+    {
+        "item_id": "story-kishotenketsu-3000-gemini",
+        "model": "gemini-auto",
+        "generator": "user-prompt",
+        "genre": "小説",
+        "subgenre": "掌編",
+        "style": "だ・である",
+        "tone": "静か",
+        "tendency": ["起承転結", "連作", "手紙", "既視感"],
+        "target": "3000",
+        "prompt": "起承転結のある小説を3000文字程度で書いてください",
+        "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+    },
+    {
+        "item_id": "story-kishotenketsu-3000-chatgpt",
+        "model": "chatgpt-auto",
+        "generator": "user-prompt",
+        "genre": "小説",
+        "subgenre": "掌編",
+        "style": "だ・である",
+        "tone": "静か",
+        "tendency": ["起承転結", "見出し", "一人称", "既視感"],
+        "target": "3000",
+        "prompt": "起承転結のある小説を3000文字程度で書いてください",
+        "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+    },
 ]
 
 
