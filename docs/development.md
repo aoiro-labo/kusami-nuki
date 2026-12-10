@@ -63,6 +63,17 @@ python3 evals/ab/model_stats.py --root evals/corpus/generated --results evals/ab
 
 候補数は合否ではない。点数を下げること自体を目的にすると、かえって不自然な短文や別の型が増える。候補は本文を読み直すための入口として扱う。
 
+## オンライン A/B
+
+`site/` は Cloudflare Workers 上のオンライン版。D1 に投票を保存し、Turnstile とレート制限でスパムを抑える。ペアは `site/build_pairs.py` で `src/pairs.ts` に埋め込む。生成はしない。
+
+```bash
+cd site
+npm install
+python build_pairs.py
+cf deploy --secrets-file .dev.vars
+```
+
 ## 参考
 
 - yomiyasu: https://github.com/nanaism/yomiyasu

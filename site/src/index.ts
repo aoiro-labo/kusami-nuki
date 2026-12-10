@@ -1,0 +1,552 @@
+import { PAIRS, type Pair } from "./pairs.ts";
+
+type Env = {
+	DB: D1Database;
+	TURNSTILE_SITE_KEY?: string;
+	TURNSTILE_SECRET?: string;
+	SESSION_SECRET?: string;
+	ADMIN_TOKEN?: string;
+	ALLOWED_ORIGIN?: string;
+};
+
+type Choice = "left" | "right" | "tie";
+
+const SID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const MAX_BODY = 8192;
+const RATE_LIMIT = 30;
+
+function json(data: unknown, status = 200): Response {
+	return new Response(JSON.stringify(data), {
+		status,
+		headers: {
+			"content-type": "application/json; charset=utf-8",
+			"cache-control": "no-store",
+		},
+	});
+}
+
+function enc(value: string): Uint8Array {
+	return new TextEncoder().encode(value);
+}
+
+async function sha256Hex(value: string): Promise<string> {
+	const digest = await crypto.subtle.digest("SHA-256", enc(value));
+	return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function orderFor(session: string, pairId: string, secret: string): Promise<{ left: "a" | "b"; right: "a" | "b" }> {
+	const key = await crypto.subtle.importKey("raw", enc(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+	const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc(`${session}:${pairId}`)));
+	const first = (sig[0] & 1) === 0 ? "a" : "b";
+	return first === "a" ? { left: "a", right: "b" } : { left: "b", right: "a" };
+}
+
+async function verifyTurnstile(secret: string, token: string, ip: string): Promise<boolean> {
+	if (!token) return false;
+	const body = new FormData();
+	body.append("secret", secret);
+	body.append("response", token);
+	if (ip && ip !== "0.0.0.0") body.append("remoteip", ip);
+	try {
+		const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+			method: "POST",
+			body,
+		});
+		const data = (await res.json()) as { success?: boolean };
+		return data.success === true;
+	} catch {
+		return false;
+	}
+}
+
+function clientIp(request: Request): string {
+	return request.headers.get("CF-Connecting-IP") ?? "0.0.0.0";
+}
+
+function originAllowed(request: Request, env: Env): boolean {
+	const origin = request.headers.get("Origin");
+	if (!origin) return true;
+	const expected = env.ALLOWED_ORIGIN || new URL(request.url).origin;
+	return origin === expected;
+}
+
+function minuteBucket(offset = 0): string {
+	const now = new Date(Date.now() - offset * 60_000);
+	return now.toISOString().slice(0, 16);
+}
+
+async function rateLimited(env: Env, ipHash: string): Promise<boolean> {
+	const bucket = `${minuteBucket()}:${ipHash}`;
+	const row = await env.DB.prepare(
+		"INSERT INTO rate_limits(bucket, count) VALUES(?, 1) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count",
+	)
+		.bind(bucket)
+		.first<{ count: number }>();
+	await env.DB.prepare("DELETE FROM rate_limits WHERE bucket < ?").bind(minuteBucket(10)).run();
+	return Number(row?.count ?? 1) > RATE_LIMIT;
+}
+
+function summary(rows: Array<{ pair_id: string; position: string; label: string; tags: string; reason: string }>) {
+	const labels: Record<string, number> = {};
+	const positions: Record<string, number> = {};
+	const byPair: Record<string, Record<string, number>> = {};
+	const tags: Record<string, number> = {};
+	for (const row of rows) {
+		labels[row.label] = (labels[row.label] ?? 0) + 1;
+		positions[row.position] = (positions[row.position] ?? 0) + 1;
+		byPair[row.pair_id] ??= {};
+		byPair[row.pair_id][row.label] = (byPair[row.pair_id][row.label] ?? 0) + 1;
+		try {
+			const list = JSON.parse(row.tags) as string[];
+			for (const tag of list) tags[tag] = (tags[tag] ?? 0) + 1;
+		} catch {
+			// 壊れたタグは無視する
+		}
+	}
+	return { total: rows.length, labels, positions, byPair, tags };
+}
+
+function pageCount(pairs: Pair[]): number {
+	return pairs.length;
+}
+
+const HTML = String.raw`<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章の A/B 比較</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #25231f; --muted: #777167;
+    --line: #ded8cc; --accent: #2f6b52; --accent-weak: #e3efe8;
+    --diff: #ffe08a; --diff-ink: #4a3b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1c1a; --card: #262522; --ink: #eeeae0; --muted: #a8a196;
+      --line: #3d3a34; --accent: #8fc9ab; --accent-weak: #2b3a32;
+      --diff: #6b5a1f; --diff-ink: #fff3c4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.7; }
+  header { display: flex; align-items: center; justify-content: space-between;
+           gap: 1rem; padding: .9rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .title { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+  .title strong { font-size: 1.1rem; letter-spacing: .02em; }
+  .sub { color: var(--muted); font-size: .85rem; }
+  #progress { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .shell { display: grid; grid-template-columns: 190px minmax(0, 1fr);
+           gap: 1.2rem; padding: 1rem 1.5rem 2rem; }
+  @media (max-width: 820px) { .shell { grid-template-columns: 1fr; } }
+  .side { position: sticky; top: 1rem; align-self: start; }
+  @media (max-width: 820px) { .side { position: static; } #list { flex-direction: row; flex-wrap: wrap; } }
+  #list { display: flex; flex-direction: column; gap: .4rem; }
+  .pill { text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+          border-radius: 8px; padding: .45rem .6rem; cursor: pointer; display: flex;
+          justify-content: space-between; gap: .5rem; font-size: .82rem; }
+  .pill.answered { background: var(--accent-weak); border-color: var(--accent); }
+  .pill.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .side-note { color: var(--muted); font-size: .78rem; margin: .8rem 0 0; }
+  .hint { margin: 0 0 .7rem; color: var(--muted); font-size: .88rem; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 2px solid var(--line); border-radius: 10px;
+           padding: 1rem 1.2rem; cursor: pointer; min-height: 260px; overflow: auto;
+           max-height: 62vh; transition: border-color .12s, background .12s; }
+  .panel:hover { border-color: var(--accent); }
+  .panel.selected { border-color: var(--accent); background: var(--accent-weak); }
+  .panel h2 { margin: 0 0 .6rem; font-size: .82rem; color: var(--muted);
+              letter-spacing: .14em; display: flex; justify-content: space-between; }
+  .panel h2 .key { font-weight: 400; letter-spacing: 0; }
+  .panel pre { margin: 0; white-space: pre-wrap; word-break: break-word;
+               font-family: inherit; font-size: .96rem; }
+  mark.diff { background: var(--diff); color: var(--diff-ink); border-radius: 2px; padding: 0 1px; }
+  body.plain-diff mark.diff { background: transparent; color: inherit; padding: 0; }
+  .note { color: var(--muted); font-size: .8rem; margin: .7rem 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .7rem; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+          border-radius: 999px; padding: .3rem .7rem; font-size: .85rem; cursor: pointer; }
+  .chip.on { border-color: var(--accent); background: var(--accent-weak); }
+  textarea { width: 100%; min-height: 76px; resize: vertical; padding: .6rem .7rem;
+             border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+             color: var(--ink); font: inherit; }
+  .actions { display: flex; gap: .7rem; align-items: center; margin-top: .7rem; flex-wrap: wrap; }
+  .check { color: var(--muted); font-size: .85rem; display: flex; align-items: center; gap: .35rem; }
+  button { border: 0; border-radius: 8px; padding: .55rem 1rem; font: inherit;
+           background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  footer { min-height: 2.5rem; padding: .6rem 0 0; color: var(--muted); font-size: .9rem; }
+  .done { padding: 1rem 0; }
+  .done h1 { font-size: 1.15rem; }
+  .turnstile { margin-top: .7rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <strong>文章の A/B 比較</strong>
+    <span class="sub">版名を伏せたまま、違う箇所を見比べます。</span>
+  </div>
+  <div><span id="progress"></span></div>
+</header>
+<div class="shell">
+  <aside class="side">
+    <div id="list"></div>
+    <p class="side-note">A/B の割り当ては、このセッションの中で固定です。回答は匿名で保存されます。</p>
+  </aside>
+  <div class="maincol">
+    <p class="hint">左右はランダムです。どちらが元の A/B かは、記録するまで表示されません。1 / 2 / 3 キーでも選べます。</p>
+    <main id="pairs"></main>
+    <p class="note">元の文字と改行をそのまま表示します。色付きの箇所が、A と B で違うところです。</p>
+    <section id="editor" hidden>
+      <div class="tags" id="tags"></div>
+      <textarea id="reason" placeholder="なぜこちらがよいか（任意）"></textarea>
+      <div class="turnstile" id="turnstile"></div>
+      <div class="actions">
+        <label class="check"><input type="checkbox" id="show-diff" checked> 差分を強調</label>
+        <button id="submit" disabled>記録して次へ</button>
+        <button id="skip" class="ghost">スキップ</button>
+      </div>
+    </section>
+    <footer id="status"></footer>
+  </div>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+const HAS_TURNSTILE = "__HAS_TURNSTILE__" === "1";
+const TURNSTILE_SITE_KEY = "__SITE_KEY__";
+const TAGS = ["読みやすい", "リズムがよい", "具体性がある", "構成がよい", "語彙が自然", "意味が保たれている", "不快感が少ない", "その他"];
+let sid = localStorage.getItem("kusami-ab-sid");
+if (!sid) {
+  sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g, "");
+  localStorage.setItem("kusami-ab-sid", sid);
+}
+const answeredKey = "kusami-ab-answered-" + sid;
+let answered = {};
+try { answered = JSON.parse(localStorage.getItem(answeredKey) || "{}"); } catch (e) { answered = {}; }
+let pairs = [];
+let index = 0;
+let choice = null;
+let started = Date.now();
+let turnstileToken = "";
+const selectedTags = new Set();
+
+const $ = (id) => document.getElementById(id);
+function setStatus(text) { $("status").textContent = text || ""; }
+
+function mountTurnstile() {
+  if (!HAS_TURNSTILE || !TURNSTILE_SITE_KEY) return;
+  const holder = $("turnstile");
+  const widget = document.createElement("div");
+  widget.className = "cf-turnstile";
+  widget.dataset.sitekey = TURNSTILE_SITE_KEY;
+  widget.dataset.callback = "onTurnstile";
+  holder.appendChild(widget);
+}
+window.onTurnstile = (token) => { turnstileToken = token; };
+
+function renderTags() {
+  $("tags").textContent = "";
+  for (const tag of TAGS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (selectedTags.has(tag) ? " on" : "");
+    b.textContent = tag;
+    b.addEventListener("click", () => {
+      if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+      renderTags();
+    });
+    $("tags").appendChild(b);
+  }
+}
+
+function renderText(el, text, spans) {
+  let pos = 0;
+  for (const span of spans || []) {
+    const start = span[0], end = span[1];
+    if (start > pos) el.appendChild(document.createTextNode(text.slice(pos, start)));
+    const mark = document.createElement("mark");
+    mark.className = "diff";
+    mark.textContent = text.slice(start, end);
+    el.appendChild(mark);
+    pos = end;
+  }
+  if (pos < text.length) el.appendChild(document.createTextNode(text.slice(pos)));
+}
+
+function renderList() {
+  const list = $("list");
+  list.textContent = "";
+  pairs.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (answered[p.id] ? " answered" : "") + (i === index ? " current" : "");
+    const name = document.createElement("span");
+    name.textContent = "P" + String(i + 1).padStart(2, "0");
+    const state = document.createElement("span");
+    state.textContent = answered[p.id] ? "回答済み" : "";
+    b.append(name, state);
+    b.addEventListener("click", () => { index = i; render(); });
+    list.appendChild(b);
+  });
+}
+
+function select(side) {
+  choice = side;
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.classList.toggle("selected", p.dataset.side === side);
+  });
+  $("submit").disabled = false;
+}
+
+function render() {
+  $("pairs").textContent = "";
+  $("editor").hidden = false;
+  selectedTags.clear();
+  renderTags();
+  $("reason").value = "";
+  $("submit").disabled = true;
+  choice = null;
+  started = Date.now();
+  renderList();
+
+  if (index >= pairs.length) {
+    $("editor").hidden = true;
+    $("progress").textContent = "";
+    const done = document.createElement("div");
+    done.className = "done";
+    const h = document.createElement("h1");
+    h.textContent = "このセッションのペアは終わりです。ありがとうございました。";
+    const p = document.createElement("p");
+    p.textContent = "回答は保存されました。集計は管理者が行います。";
+    done.append(h, p);
+    $("pairs").appendChild(done);
+    setStatus("");
+    return;
+  }
+
+  const pair = pairs[index];
+  const answeredCount = pairs.filter((p) => answered[p.id]).length;
+  $("progress").textContent = (index + 1) + " / " + pairs.length + " ・ " + answeredCount + " 回答";
+  setStatus("");
+
+  for (const side of ["left", "right"]) {
+    const panel = document.createElement("article");
+    panel.className = "panel";
+    panel.dataset.side = side;
+    panel.tabIndex = 0;
+    const h = document.createElement("h2");
+    const name = document.createElement("span");
+    name.textContent = side === "left" ? "A" : "B";
+    const key = document.createElement("span");
+    key.className = "key";
+    key.textContent = side === "left" ? "1" : "2";
+    h.append(name, key);
+    const pre = document.createElement("pre");
+    renderText(pre, pair[side], pair[side + "_spans"]);
+    panel.append(h, pre);
+    panel.addEventListener("click", () => select(side));
+    panel.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(side); }
+    });
+    $("pairs").appendChild(panel);
+  }
+}
+
+async function load() {
+  const res = await fetch("api/pairs?sid=" + encodeURIComponent(sid));
+  if (!res.ok) { setStatus("ペアを読めませんでした。"); return; }
+  const data = await res.json();
+  pairs = data.pairs || [];
+  index = 0;
+  render();
+}
+
+async function submit() {
+  if (choice === null) return;
+  const pair = pairs[index];
+  const payload = {
+    sid,
+    pair_id: pair.id,
+    choice,
+    reason: $("reason").value,
+    tags: Array.from(selectedTags),
+    turnstileToken,
+    elapsed_ms: Date.now() - started,
+  };
+  const res = await fetch("api/vote", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    if (res.status === 429) setStatus("回数が多すぎます。少し待ってから試してください。");
+    else setStatus("記録できませんでした。");
+    return;
+  }
+  const data = await res.json();
+  answered[pair.id] = true;
+  localStorage.setItem(answeredKey, JSON.stringify(answered));
+  const r = data.revealed;
+  const name = (x) => x === "a" ? "元の a" : "元の b";
+  const chosen = choice === "tie" ? "引き分け" : (choice === "left" ? "A" : "B");
+  setStatus("記録しました（" + chosen + "）。A は " + name(r.left) + "、B は " + name(r.right) + " でした。");
+  $("submit").disabled = true;
+  setTimeout(() => { index += 1; render(); }, 2200);
+}
+
+$("show-diff").checked = localStorage.getItem("kusami-ab-show-diff") !== "0";
+document.body.classList.toggle("plain-diff", !$("show-diff").checked);
+$("show-diff").addEventListener("change", () => {
+  localStorage.setItem("kusami-ab-show-diff", $("show-diff").checked ? "1" : "0");
+  document.body.classList.toggle("plain-diff", !$("show-diff").checked);
+});
+$("submit").addEventListener("click", submit);
+$("skip").addEventListener("click", () => { index += 1; render(); });
+
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "TEXTAREA" || tag === "INPUT") return;
+  if (e.key === "1") { e.preventDefault(); select("left"); }
+  else if (e.key === "2") { e.preventDefault(); select("right"); }
+  else if (e.key === "3") { e.preventDefault(); select("tie"); }
+  else if (e.key === "Enter" && !$("submit").disabled) { e.preventDefault(); submit(); }
+  else if (e.key.toLowerCase() === "s") { e.preventDefault(); index += 1; render(); }
+});
+
+mountTurnstile();
+load();
+</script>
+</body>
+</html>`;
+
+const BASE = "/kusami-ab";
+
+export default {
+	async fetch(request: Request, env: Env): Promise<Response> {
+		const url = new URL(request.url);
+		const secret = env.SESSION_SECRET || "kusami-ab-preview-secret";
+
+		if (request.method === "GET" && url.pathname === BASE) {
+			return Response.redirect(url.origin + BASE + "/" + url.search, 308);
+		}
+		let path = url.pathname;
+		if (path === BASE + "/") path = "/";
+		else if (path.startsWith(BASE + "/")) path = path.slice(BASE.length);
+
+		if (request.method === "GET" && path === "/") {
+			const siteKey = env.TURNSTILE_SITE_KEY ?? "";
+			const html = HTML.replaceAll("__HAS_TURNSTILE__", siteKey ? "1" : "0").replaceAll(
+				"__SITE_KEY__",
+				siteKey,
+			);
+			return new Response(html, {
+				headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+			});
+		}
+
+		if (request.method === "GET" && path === "/health") {
+			return json({ ok: true, pairs: pageCount(PAIRS) });
+		}
+
+		if (request.method === "GET" && path === "/api/pairs") {
+			const sid = url.searchParams.get("sid") ?? "";
+			if (!SID_RE.test(sid)) return json({ error: "sid" }, 400);
+			const out = [];
+			for (const pair of PAIRS) {
+				const order = await orderFor(sid, pair.id, secret);
+				const leftText = order.left === "a" ? pair.a : pair.b;
+				const rightText = order.right === "a" ? pair.a : pair.b;
+				out.push({
+					id: pair.id,
+					genre: pair.genre,
+					left: leftText,
+					right: rightText,
+					left_spans: order.left === "a" ? pair.aSpans : pair.bSpans,
+					right_spans: order.right === "a" ? pair.aSpans : pair.bSpans,
+				});
+			}
+			return json({ pairs: out });
+		}
+
+		if (request.method === "POST" && path === "/api/vote") {
+			if (!originAllowed(request, env)) return json({ error: "origin" }, 403);
+			const length = Number(request.headers.get("content-length") ?? "0");
+			if (length > MAX_BODY) return json({ error: "too large" }, 413);
+			let body: Record<string, unknown>;
+			try {
+				body = (await request.json()) as Record<string, unknown>;
+			} catch {
+				return json({ error: "bad json" }, 400);
+			}
+			const sid = String(body.sid ?? "");
+			const pairId = String(body.pair_id ?? "");
+			const choice = String(body.choice ?? "") as Choice;
+			if (!SID_RE.test(sid) || !["left", "right", "tie"].includes(choice)) {
+				return json({ error: "input" }, 400);
+			}
+			const pair = PAIRS.find((p) => p.id === pairId);
+			if (!pair) return json({ error: "pair" }, 404);
+
+			const ip = clientIp(request);
+			if (env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY) {
+				const ok = await verifyTurnstile(env.TURNSTILE_SECRET, String(body.turnstileToken ?? ""), ip);
+				if (!ok) return json({ error: "turnstile" }, 403);
+			}
+
+			const ipHash = await sha256Hex(`${ip}:${secret}`);
+			if (await rateLimited(env, ipHash)) return json({ error: "rate" }, 429);
+
+			const order = await orderFor(sid, pair.id, secret);
+			const label = choice === "tie" ? "tie" : order[choice];
+			const tags = Array.isArray(body.tags)
+				? body.tags.filter((t): t is string => typeof t === "string").map((t) => t.slice(0, 40)).slice(0, 8)
+				: [];
+			const sessionHash = await sha256Hex(`${sid}:${secret}`);
+			const created = new Date().toISOString();
+			const country = (request as unknown as { cf?: { country?: string } }).cf?.country ?? "";
+
+			const result = await env.DB.prepare(
+				`INSERT INTO votes(created_at, session_hash, pair_id, position, label, reason, tags, ip_hash, country)
+				 VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+				 ON CONFLICT(session_hash, pair_id) DO NOTHING`,
+			)
+				.bind(
+					created,
+					sessionHash,
+					pair.id,
+					choice,
+					label,
+					String(body.reason ?? "").slice(0, 500),
+					JSON.stringify(tags),
+					ipHash,
+					country,
+				)
+				.run();
+
+			return json({
+				ok: true,
+				duplicate: (result.meta.changes ?? 0) === 0,
+				revealed: { left: order.left, right: order.right, chosen: label },
+			});
+		}
+
+		if (request.method === "GET" && path === "/api/summary") {
+			const token = env.ADMIN_TOKEN;
+			if (!token) return json({ error: "not found" }, 404);
+			const auth = request.headers.get("authorization") ?? "";
+			const given = auth.startsWith("Bearer ") ? auth.slice(7) : (url.searchParams.get("token") ?? "");
+			if (given !== token) return json({ error: "forbidden" }, 403);
+			const rows = await env.DB.prepare(
+				"SELECT pair_id, position, label, tags, reason FROM votes ORDER BY id DESC LIMIT 5000",
+			).all<{ pair_id: string; position: string; label: string; tags: string; reason: string }>();
+			return json(summary(rows.results ?? []));
+		}
+
+		return json({ error: "not found" }, 404);
+	},
+} satisfies ExportedHandler<Env>;

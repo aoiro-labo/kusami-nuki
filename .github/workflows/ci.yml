@@ -51,3 +51,22 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: python -m compileall -q skills/kusami-nuki/scripts evals
+
+  site:
+    name: Site build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install
+        working-directory: site
+        run: npm ci
+      - name: Test
+        working-directory: site
+        run: npm test
+      - name: Build
+        working-directory: site
+        run: npm run build

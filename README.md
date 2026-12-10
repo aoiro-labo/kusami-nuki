@@ -239,6 +239,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 │           ├── kusami_lint.py   行番号つきの候補一覧
 │           └── kusami_corpus.py コーパス比較（言い回しの既視感率と、ありふれた文の候補）
 ├── evals/                   検証ケース、回帰テスト、境界コーパス、A/B、ドキュメント点検
+├── site/                    オンライン A/B（Cloudflare Workers + D1 + Turnstile）
 ├── docs/
 │   ├── development.md       開発の進め方
 │   └── limitations.md       限界の詳細
@@ -246,6 +247,10 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 ├── LICENSE
 └── README.md
 ```
+
+## オンライン A/B
+
+保存済みの文章を使うオンライン版は [site/](site/) にあります。Cloudflare Workers + D1 + Turnstile で動き、生成はしません。デモは <https://aoiro-labo.com/kusami-ab/> です。デプロイ手順とスパム対策は [site/README.md](site/README.md) にあります。
 
 ## 編集方針
 

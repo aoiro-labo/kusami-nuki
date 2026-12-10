@@ -31,6 +31,930 @@
     "lint": 30,
     "detect_categories": 7
   },
+  "site/node_modules/@babel/code-frame/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@babel/helper-validator-identifier/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@babel/runtime/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@blazediff/core/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@blazediff/core/README.md": {
+    "lint": 30,
+    "detect_categories": 3
+  },
+  "site/node_modules/@cloudflare/build-output-utils/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@cloudflare/config/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@cloudflare/runtime-types/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@cloudflare/unenv-preset/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@cloudflare/vite-plugin/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/@cloudflare/vitest-plugin/README.md": {
+    "lint": 4,
+    "detect_categories": 2
+  },
+  "site/node_modules/@cloudflare/workerd-windows-64/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@cloudflare/workers-types/README.md": {
+    "lint": 4,
+    "detect_categories": 2
+  },
+  "site/node_modules/@cspotcode/source-map-support/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@cspotcode/source-map-support/README.md": {
+    "lint": 2,
+    "detect_categories": 3
+  },
+  "site/node_modules/@emnapi/runtime/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@esbuild/win32-x64/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@img/colour/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@img/colour/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@img/sharp-wasm32/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@img/sharp-win32-x64/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@jridgewell/resolve-uri/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@jridgewell/sourcemap-codec/README.md": {
+    "lint": 4,
+    "detect_categories": 2
+  },
+  "site/node_modules/@jridgewell/trace-mapping/README.md": {
+    "lint": 3,
+    "detect_categories": 2
+  },
+  "site/node_modules/@oxc-project/runtime/CHANGELOG.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@oxc-project/runtime/README.md": {
+    "lint": 0,
+    "detect_categories": 0
+  },
+  "site/node_modules/@oxc-project/types/README.md": {
+    "lint": 0,
+    "detect_categories": 0
+  },
+  "site/node_modules/@oxfmt/binding-win32-x64-msvc/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/@oxlint/binding-win32-x64-msvc/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/@oxlint/plugins/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@polka/url/readme.md": {
+    "lint": 6,
+    "detect_categories": 2
+  },
+  "site/node_modules/@poppinss/colors/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@poppinss/colors/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@poppinss/dumper/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@poppinss/dumper/README.md": {
+    "lint": 16,
+    "detect_categories": 4
+  },
+  "site/node_modules/@poppinss/exception/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@poppinss/exception/README.md": {
+    "lint": 6,
+    "detect_categories": 2
+  },
+  "site/node_modules/@sindresorhus/is/readme.md": {
+    "lint": 12,
+    "detect_categories": 3
+  },
+  "site/node_modules/@speed-highlight/core/README.md": {
+    "lint": 6,
+    "detect_categories": 2
+  },
+  "site/node_modules/@testing-library/dom/README.md": {
+    "lint": 4,
+    "detect_categories": 3
+  },
+  "site/node_modules/@testing-library/user-event/README.md": {
+    "lint": 10,
+    "detect_categories": 3
+  },
+  "site/node_modules/@types/aria-query/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@types/chai/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/@types/deep-eql/README.md": {
+    "lint": 4,
+    "detect_categories": 2
+  },
+  "site/node_modules/@types/estree/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@types/node/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@types/ws/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@typescript/typescript-win32-x64/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@vitest/browser/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/@vitest/browser-preview/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/@vitest/mocker/node_modules/@jridgewell/trace-mapping/README.md": {
+    "lint": 4,
+    "detect_categories": 2
+  },
+  "site/node_modules/@vitest/mocker/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@vitest/pretty-format/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@vitest/snapshot/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@vitest/spy/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@vitest/ui/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@vitest/utils/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/@voidzero-dev/vite-plus-win32-x64-msvc/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/@yuku-toolchain/types/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/ansi-regex/readme.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/ansi-styles/readme.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/aria-query/CHANGELOG.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/aria-query/README.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
+  "site/node_modules/assertion-error/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/cf/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/chai/README.md": {
+    "lint": 0,
+    "detect_categories": 3
+  },
+  "site/node_modules/cjs-module-lexer/README.md": {
+    "lint": 2,
+    "detect_categories": 3
+  },
+  "site/node_modules/convert-source-map/README.md": {
+    "lint": 6,
+    "detect_categories": 2
+  },
+  "site/node_modules/cookie/README.md": {
+    "lint": 2,
+    "detect_categories": 4
+  },
+  "site/node_modules/dequal/readme.md": {
+    "lint": 22,
+    "detect_categories": 2
+  },
+  "site/node_modules/detect-libc/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/dom-accessibility-api/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/dom-accessibility-api/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/error-stack-parser-es/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/es-module-lexer/README.md": {
+    "lint": 0,
+    "detect_categories": 3
+  },
+  "site/node_modules/esbuild/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/esbuild/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/estree-walker/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/expect-type/README.md": {
+    "lint": 0,
+    "detect_categories": 3
+  },
+  "site/node_modules/expect-type/SECURITY.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/fdir/README.md": {
+    "lint": 12,
+    "detect_categories": 2
+  },
+  "site/node_modules/fflate/CHANGELOG.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/fflate/README.md": {
+    "lint": 12,
+    "detect_categories": 3
+  },
+  "site/node_modules/flatted/golang/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/flatted/README.md": {
+    "lint": 10,
+    "detect_categories": 4
+  },
+  "site/node_modules/flatted/rust/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/js-tokens/CHANGELOG.md": {
+    "lint": 5,
+    "detect_categories": 2
+  },
+  "site/node_modules/js-tokens/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/kleur/readme.md": {
+    "lint": 16,
+    "detect_categories": 2
+  },
+  "site/node_modules/lightningcss/README.md": {
+    "lint": 18,
+    "detect_categories": 3
+  },
+  "site/node_modules/lightningcss-win32-x64-msvc/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/lz-string/README.md": {
+    "lint": 36,
+    "detect_categories": 3
+  },
+  "site/node_modules/magic-string/README.md": {
+    "lint": 8,
+    "detect_categories": 3
+  },
+  "site/node_modules/miniflare/README.md": {
+    "lint": 8,
+    "detect_categories": 4
+  },
+  "site/node_modules/mrmime/readme.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/nanoid/README.md": {
+    "lint": 14,
+    "detect_categories": 2
+  },
+  "site/node_modules/obug/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/oxfmt/README.md": {
+    "lint": 0,
+    "detect_categories": 3
+  },
+  "site/node_modules/oxlint/README.md": {
+    "lint": 0,
+    "detect_categories": 3
+  },
+  "site/node_modules/oxlint-tsgolint/README.md": {
+    "lint": 28,
+    "detect_categories": 4
+  },
+  "site/node_modules/pathe/README.md": {
+    "lint": 10,
+    "detect_categories": 3
+  },
+  "site/node_modules/picocolors/README.md": {
+    "lint": 8,
+    "detect_categories": 2
+  },
+  "site/node_modules/picomatch/README.md": {
+    "lint": 184,
+    "detect_categories": 4
+  },
+  "site/node_modules/pngjs/CHANGELOG.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/pngjs/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/postcss/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/pretty-format/README.md": {
+    "lint": 44,
+    "detect_categories": 3
+  },
+  "site/node_modules/react-is/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/semver/README.md": {
+    "lint": 3,
+    "detect_categories": 3
+  },
+  "site/node_modules/sharp/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/sirv/readme.md": {
+    "lint": 32,
+    "detect_categories": 3
+  },
+  "site/node_modules/source-map-js/README.md": {
+    "lint": 5,
+    "detect_categories": 4
+  },
+  "site/node_modules/std-env/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/supports-color/readme.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/tinybench/README.md": {
+    "lint": 7,
+    "detect_categories": 4
+  },
+  "site/node_modules/tinyexec/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/tinyglobby/README.md": {
+    "lint": 3,
+    "detect_categories": 2
+  },
+  "site/node_modules/tinypool/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/tinyrainbow/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/totalist/readme.md": {
+    "lint": 22,
+    "detect_categories": 2
+  },
+  "site/node_modules/tslib/README.md": {
+    "lint": 2,
+    "detect_categories": 3
+  },
+  "site/node_modules/tslib/SECURITY.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/typescript/README.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/typescript/vendor/vscode-jsonrpc/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/api/Agent.md": {
+    "lint": 8,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/api-lifecycle.md": {
+    "lint": 86,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/BalancedPool.md": {
+    "lint": 12,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/CacheStorage.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/api/CacheStore.md": {
+    "lint": 14,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/Client.md": {
+    "lint": 78,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/ClientStats.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/Connector.md": {
+    "lint": 22,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/ContentType.md": {
+    "lint": 12,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/Cookies.md": {
+    "lint": 38,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/Debug.md": {
+    "lint": 4,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/DiagnosticsChannel.md": {
+    "lint": 2,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/Dispatcher.md": {
+    "lint": 218,
+    "detect_categories": 4
+  },
+  "site/node_modules/undici/docs/docs/api/EnvHttpProxyAgent.md": {
+    "lint": 10,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/Errors.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/api/EventSource.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/api/Fetch.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/api/GlobalInstallation.md": {
+    "lint": 12,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/H2CClient.md": {
+    "lint": 58,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/MockAgent.md": {
+    "lint": 14,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/MockCallHistory.md": {
+    "lint": 2,
+    "detect_categories": 4
+  },
+  "site/node_modules/undici/docs/docs/api/MockCallHistoryLog.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/MockClient.md": {
+    "lint": 8,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/MockErrors.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/api/MockPool.md": {
+    "lint": 46,
+    "detect_categories": 4
+  },
+  "site/node_modules/undici/docs/docs/api/Pool.md": {
+    "lint": 12,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/PoolStats.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/ProxyAgent.md": {
+    "lint": 20,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/RedirectHandler.md": {
+    "lint": 52,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/RetryAgent.md": {
+    "lint": 26,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/RetryHandler.md": {
+    "lint": 32,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/RoundRobinPool.md": {
+    "lint": 24,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/SnapshotAgent.md": {
+    "lint": 48,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/api/Socks5ProxyAgent.md": {
+    "lint": 54,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/Util.md": {
+    "lint": 12,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/api/WebSocket.md": {
+    "lint": 22,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/docs/docs/best-practices/client-certificate.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/best-practices/crawling.md": {
+    "lint": 16,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici/docs/docs/best-practices/mocking-request.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/best-practices/proxy.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/best-practices/undici-vs-builtin-fetch.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/docs/docs/best-practices/writing-tests.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/lib/web/subresource-integrity/Readme.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/undici/README.md": {
+    "lint": 82,
+    "detect_categories": 3
+  },
+  "site/node_modules/undici/types/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/undici-types/README.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/unenv/README.md": {
+    "lint": 0,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/AGENTS.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/config/build.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/config/check.md": {
+    "lint": 2,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/config/create.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/config/fmt.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/config/index.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/config/lint.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/config/pack.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/config/run.md": {
+    "lint": 73,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/config/staged.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/config/test.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/automatic-data-tracking.md": {
+    "lint": 7,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/build.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/cache.md": {
+    "lint": 20,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/check.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/ci.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/commit-hooks.md": {
+    "lint": 8,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/create.md": {
+    "lint": 8,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/dev.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/docker.md": {
+    "lint": 10,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/env.md": {
+    "lint": 10,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/fmt.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/github-actions-cache.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/global-cli.md": {
+    "lint": 178,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/ide-integration.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/implode.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/index.md": {
+    "lint": 10,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/lint.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/local-cli.md": {
+    "lint": 0,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/migrate-rules.md": {
+    "lint": 12,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/migrate.md": {
+    "lint": 2,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/monorepo.md": {
+    "lint": 13,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/pack.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/package-management.md": {
+    "lint": 16,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/run.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/test.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/troubleshooting.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/upgrade-project.md": {
+    "lint": 6,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/upgrade.md": {
+    "lint": 2,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/docs/guide/vitest-v5.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/guide/vpx.md": {
+    "lint": 27,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/guide/why.md": {
+    "lint": 14,
+    "detect_categories": 3
+  },
+  "site/node_modules/vite-plus/docs/index.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/docs/team.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/README.md": {
+    "lint": 94,
+    "detect_categories": 2
+  },
+  "site/node_modules/vite-plus/templates/generator/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vite-plus/templates/monorepo/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vitest/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/vitest/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/why-is-node-running/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/workerd/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/ws/README.md": {
+    "lint": 6,
+    "detect_categories": 3
+  },
+  "site/node_modules/youch/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/youch/README.md": {
+    "lint": 7,
+    "detect_categories": 3
+  },
+  "site/node_modules/youch-core/LICENSE.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/youch-core/README.md": {
+    "lint": 8,
+    "detect_categories": 3
+  },
+  "site/node_modules/yuku-core/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/yuku-parser/README.md": {
+    "lint": 0,
+    "detect_categories": 1
+  },
+  "site/node_modules/zod/README.md": {
+    "lint": 6,
+    "detect_categories": 3
+  },
+  "site/README.md": {
+    "lint": 1,
+    "detect_categories": 2
+  },
   "skills/kusami-nuki/SKILL.md": {
     "lint": 174,
     "detect_categories": 8

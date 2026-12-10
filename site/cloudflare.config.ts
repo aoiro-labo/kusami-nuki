@@ -1,0 +1,21 @@
+import { bindings, defineConfig, triggers } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+	worker: {
+		name: "kusami-ab",
+		compatibilityDate: "2026-12-07",
+		entrypoint,
+		env: {
+			DB: bindings.d1({ name: "kusami-ab" }),
+			TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGo1-5FoQzgvnAax"),
+			TURNSTILE_SECRET: bindings.secret(),
+			SESSION_SECRET: bindings.secret(),
+			ADMIN_TOKEN: bindings.secret(),
+			ALLOWED_ORIGIN: bindings.text(""),
+		},
+		triggers: [
+			triggers.fetch({ pattern: "aoiro-labo.com/kusami-ab*", zone: "aoiro-labo.com" }),
+		],
+	},
+});
