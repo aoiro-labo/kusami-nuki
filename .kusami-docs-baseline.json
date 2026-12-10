@@ -24,7 +24,7 @@
     "detect_categories": 5
   },
   "docs/web-novel-research.md": {
-    "lint": 70,
+    "lint": 74,
     "detect_categories": 7
   },
   "evals/ab/README.md": {
