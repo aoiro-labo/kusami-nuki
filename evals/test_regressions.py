@@ -332,6 +332,8 @@ class WebNovelConventionTest(unittest.TestCase):
         self.assertIn("本文外の注記", kinds)
         kinds = [f["kind"] for f in lint("**空の鞄**（本文3003字）\n")]
         self.assertIn("本文外の注記", kinds)
+        kinds = [f["kind"] for f in lint("（505字）\n")]
+        self.assertIn("本文外の注記", kinds)
         kinds = [f["kind"] for f in lint("起は、空の鞄で順路を歩く青木。承は、母の手紙。転は、未配達。結は、余白。\n")]
         self.assertIn("本文外の注記", kinds)
 
