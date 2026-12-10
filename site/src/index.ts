@@ -1,7 +1,10 @@
+import { diffChars } from "diff";
 import { PAIRS, type Pair } from "./pairs.ts";
+import { SKILL } from "./skill.ts";
 
 type Env = {
 	DB: D1Database;
+	AI: Ai;
 	TURNSTILE_SITE_KEY?: string;
 	TURNSTILE_SECRET?: string;
 	SESSION_SECRET?: string;
@@ -42,6 +45,125 @@ async function orderFor(session: string, pairId: string, secret: string): Promis
 	const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc(`${session}:${pairId}`)));
 	const first = (sig[0] & 1) === 0 ? "a" : "b";
 	return first === "a" ? { left: "a", right: "b" } : { left: "b", right: "a" };
+}
+
+const ALLOWED_MODELS = new Set([
+	"@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+	"@cf/qwen/qwen3.8-27b",
+	"@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+]);
+
+type StoredPair = {
+	id: string;
+	genre: string;
+	a: string;
+	b: string;
+	a_spans: string;
+	b_spans: string;
+};
+
+async function loadPairs(env: Env): Promise<Pair[]> {
+	try {
+		const rows = await env.DB.prepare(
+			"SELECT id, genre, a, b, a_spans, b_spans FROM pairs WHERE active = 1 ORDER BY created_at DESC LIMIT 200",
+		).all<StoredPair>();
+		const generated = (rows.results ?? []).map((row) => ({
+			id: row.id,
+			genre: row.genre,
+			a: row.a,
+			b: row.b,
+			aSpans: JSON.parse(row.a_spans) as [number, number][],
+			bSpans: JSON.parse(row.b_spans) as [number, number][],
+		}));
+		return [...generated, ...PAIRS];
+	} catch {
+		return PAIRS;
+	}
+}
+
+function spansFor(a: string, b: string): [[number, number][], [number, number][]] {
+	const left: [number, number][] = [];
+	const right: [number, number][] = [];
+	let i = 0;
+	let j = 0;
+	for (const part of diffChars(a, b)) {
+		const len = part.value.length;
+		if (part.added) {
+			right.push([j, j + len]);
+			j += len;
+		} else if (part.removed) {
+			left.push([i, i + len]);
+			i += len;
+		} else {
+			i += len;
+			j += len;
+		}
+	}
+	return [left, right];
+}
+
+async function runAI(
+	env: Env,
+	model: string,
+	messages: Array<{ role: string; content: string }>,
+	maxTokens: number,
+): Promise<string> {
+	const ai = env.AI as unknown as {
+		run: (model: string, input: unknown) => Promise<unknown>;
+	};
+	const res = (await ai.run(model, {
+		messages,
+		max_tokens: maxTokens,
+		temperature: 0.8,
+	})) as {
+		response?: string;
+		choices?: Array<{ message?: { content?: string }; text?: string }>;
+	};
+	return String(res.response ?? res.choices?.[0]?.message?.content ?? res.choices?.[0]?.text ?? "").trim();
+}
+
+async function generateWithAI(env: Env, body: Record<string, unknown>): Promise<Response> {
+	const model = String(body.model ?? "");
+	if (!ALLOWED_MODELS.has(model)) return json({ error: "model" }, 400);
+	const prompt = String(body.prompt ?? "").slice(0, 4000);
+	if (!prompt) return json({ error: "prompt" }, 400);
+	const genre = String(body.genre ?? "生成").slice(0, 40);
+	const length = String(body.length ?? "").slice(0, 20);
+	try {
+		const raw = await runAI(
+			env,
+			model,
+			[
+				{ role: "system", content: "あなたは日本語の文章作成者です。" },
+				{ role: "user", content: length ? `${prompt}\n\n${length}字程度で。` : prompt },
+			],
+			2048,
+		);
+		if (!raw) return json({ error: "ai empty" }, 502);
+		const applied = await runAI(
+			env,
+			model,
+			[
+				{
+					role: "system",
+					content: SKILL + "\n\n次の文章を校閲し、本文だけを返してください。",
+				},
+				{ role: "user", content: raw },
+			],
+			2048,
+		);
+		const b = applied || raw;
+		const [aSpans, bSpans] = spansFor(raw, b);
+		const id = "gen-" + Date.now().toString(36) + "-" + crypto.randomUUID().slice(0, 8);
+		await env.DB.prepare(
+			"INSERT INTO pairs(id, genre, a, b, a_spans, b_spans, active, created_at) VALUES(?, ?, ?, ?, ?, ?, 1, ?)",
+		)
+			.bind(id, genre, raw, b, JSON.stringify(aSpans), JSON.stringify(bSpans), new Date().toISOString())
+			.run();
+		return json({ ok: true, id, model });
+	} catch (error) {
+		return json({ error: "ai", detail: String(error).slice(0, 200) }, 502);
+	}
 }
 
 async function verifyTurnstile(secret: string, token: string, ip: string): Promise<boolean> {
@@ -510,7 +632,9 @@ const ADMIN_HTML = String.raw`<!doctype html>
   section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
   h2 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
   label { display: block; color: var(--muted); font-size: .85rem; margin: .6rem 0 .2rem; }
-  input { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  input, select, textarea { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line);
+                            border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { min-height: 80px; resize: vertical; }
   button { border: 0; border-radius: 8px; padding: .5rem 1rem; background: var(--accent); color: #fff; cursor: pointer; margin-top: .8rem; }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   th, td { border-bottom: 1px solid var(--line); padding: .35rem .4rem; text-align: left; }
@@ -531,8 +655,27 @@ const ADMIN_HTML = String.raw`<!doctype html>
   <section id="panel" hidden>
     <h2>集計</h2>
     <div id="summary"></div>
-    <h2>生成</h2>
-    <p class="muted">GitHub Actions の generate-pairs.yml を起動します。モデル API のキーはリポジトリの Secrets に置いてください。</p>
+    <h2>生成（Workers AI）</h2>
+    <p class="muted">外部 API キーなしで、Worker から生成して D1 に追加します。追加したペアは公開ページにすぐ出ます。</p>
+    <div class="grid">
+      <div>
+        <label for="ai-model">モデル</label>
+        <select id="ai-model">
+          <option value="@cf/deepseek-ai/deepseek-v4.1-flash-1017">DeepSeek V4.1 Flash</option>
+          <option value="@cf/qwen/qwen3.8-27b">Qwen 3.8 27B</option>
+          <option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">Llama 3.3 70B</option>
+        </select>
+      </div>
+      <div><label for="ai-genre">ジャンル</label><input id="ai-genre" placeholder="例: ブログ"></div>
+      <div><label for="ai-length">長さ</label><input id="ai-length" placeholder="例: 600"></div>
+    </div>
+    <label for="ai-prompt">プロンプト</label>
+    <textarea id="ai-prompt" placeholder="例: 小さなメモアプリを1か月使ったブログ記事を書いてください。"></textarea>
+    <button id="ai-generate">Workers AI で生成</button>
+    <p id="ai-status" class="muted"></p>
+
+    <h2>生成（GitHub Actions）</h2>
+    <p class="muted">複数モデルをまとめて回す場合。モデル API のキーはリポジトリの Secrets に置いてください。</p>
     <div class="grid">
       <div><label for="models">モデル（カンマ区切り）</label><input id="models" placeholder="例: gpt-4.1-mini"></div>
       <div><label for="cases">ケース（カンマ区切り）</label><input id="cases" placeholder="例: blog-short,novel-short"></div>
@@ -586,8 +729,31 @@ async function generate() {
   if (!res.ok) { setStatus("gen-status", "起動できませんでした（" + res.status + "）。Secrets を確認してください。"); return; }
   setStatus("gen-status", "起動しました。GitHub Actions の進行を確認してください。");
 }
+async function aiGenerate() {
+  setStatus("ai-status", "生成しています...（少し時間がかかります）");
+  const res = await fetch(base + "api/admin/generate", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({
+      provider: "workers-ai",
+      model: $("ai-model").value,
+      genre: $("ai-genre").value,
+      length: $("ai-length").value,
+      prompt: $("ai-prompt").value,
+    }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    setStatus("ai-status", "生成できませんでした（" + res.status + "）。" + (data.detail || ""));
+    return;
+  }
+  const data = await res.json();
+  setStatus("ai-status", "生成しました（" + data.id + "）。公開ページに追加されています。");
+  connect();
+}
 $("token").value = token;
 $("connect").addEventListener("click", connect);
+$("ai-generate").addEventListener("click", aiGenerate);
 $("generate").addEventListener("click", generate);
 if (token) connect();
 </script>
@@ -630,14 +796,16 @@ export default {
 		}
 
 		if (request.method === "GET" && path === "/health") {
-			return json({ ok: true, pairs: pageCount(PAIRS) });
+			const all = await loadPairs(env);
+			return json({ ok: true, pairs: all.length });
 		}
 
 		if (request.method === "GET" && path === "/api/pairs") {
 			const sid = url.searchParams.get("sid") ?? "";
 			if (!SID_RE.test(sid)) return json({ error: "sid" }, 400);
 			const out = [];
-			for (const pair of PAIRS) {
+			const allPairs = await loadPairs(env);
+			for (const pair of allPairs) {
 				const order = await orderFor(sid, pair.id, secret);
 				const leftText = order.left === "a" ? pair.a : pair.b;
 				const rightText = order.right === "a" ? pair.a : pair.b;
@@ -722,14 +890,17 @@ export default {
 			if (!token) return json({ error: "not found" }, 404);
 			const auth = request.headers.get("authorization") ?? "";
 			if (auth !== `Bearer ${token}`) return json({ error: "forbidden" }, 403);
-			if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
-				return json({ error: "github not configured" }, 503);
-			}
-			let body: { models?: string; cases?: string } = {};
+			let body: Record<string, unknown> = {};
 			try {
-				body = (await request.json()) as typeof body;
+				body = (await request.json()) as Record<string, unknown>;
 			} catch {
 				// 入力なしでも既定値で起動する
+			}
+			if (String(body.provider ?? "github") === "workers-ai") {
+				return generateWithAI(env, body);
+			}
+			if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
+				return json({ error: "github not configured" }, 503);
 			}
 			const workflow = env.GITHUB_WORKFLOW || "generate-pairs.yml";
 			const res = await fetch(

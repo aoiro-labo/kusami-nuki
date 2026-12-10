@@ -250,7 +250,7 @@ gh skill install aoiro-labo/kusami-nuki kusami-nuki
 
 ## オンライン A/B
 
-保存済みの文章を使うオンライン版は [site/](site/) にあります。Cloudflare Workers + D1 + Turnstile で動き、生成はしません。デモは <https://aoiro-labo.com/kusami-ab/> です。デプロイ手順とスパム対策は [site/README.md](site/README.md) にあります。
+保存済みの文章を使うオンライン版は [site/](site/) にあります。Cloudflare Workers + D1 + Turnstile で動きます。デモは <https://aoiro-labo.com/kusami-ab/> です。管理画面から Workers AI で生成し、その場で A/B に追加できます。デプロイ手順とスパム対策は [site/README.md](site/README.md) にあります。
 
 ## 編集方針
 

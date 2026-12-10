@@ -65,7 +65,7 @@ python3 evals/ab/model_stats.py --root evals/corpus/generated --results evals/ab
 
 ## オンライン A/B
 
-`site/` は Cloudflare Workers 上のオンライン版。D1 に投票を保存し、Turnstile とレート制限でスパムを抑える。ペアは `site/build_pairs.py` で `src/pairs.ts` に埋め込む。生成はしない。
+`site/` は Cloudflare Workers 上のオンライン版。D1 に投票を保存し、Turnstile とレート制限でスパムを抑える。ペアは `site/build_pairs.py` で `src/pairs.ts` に埋め込む。管理画面からは Workers AI で生成し、`SKILL.md` を適用した結果を D1 の `pairs` に追加できる。外部 API キーは不要。
 
 ```bash
 cd site

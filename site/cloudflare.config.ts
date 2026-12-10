@@ -8,6 +8,7 @@ export default defineConfig({
 		entrypoint,
 		env: {
 			DB: bindings.d1({ name: "kusami-ab" }),
+			AI: bindings.ai(),
 			TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGo1-5FoQzgvnAax"),
 			TURNSTILE_SECRET: bindings.secret(),
 			SESSION_SECRET: bindings.secret(),

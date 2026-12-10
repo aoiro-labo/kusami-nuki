@@ -23,6 +23,8 @@
 - タグは固定の候補に加えて、自由入力で追加できるようにした。
 - Turnstile のトークンを投票ごとにリセットし、次のペアで認証を取り直すようにした。
 - 管理画面 /admin を追加した。集計の表示と、GitHub Actions の generate-pairs.yml の起動ができる。
+- 管理画面から Workers AI で生成できるようにした。外部 API キーなしで、生成 → kusami-nuki 適用 → D1 の pairs に追加までを閉じる。差分は diff で計算して保存する。
+- site/build_skill.py を追加し、SKILL.md を src/skill.ts に埋め込むようにした。
 - A/B 画面の文言とレイアウトを独自化し、CREDITS.md に yomiyasu へのクレジットを明記した。
 - GitHub Actions に site のテストとビルドを追加した。
 - SKILL.md の metadata.version が 2.0.0 のままだったのを 2.37.0 に合わせた。

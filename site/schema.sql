@@ -19,3 +19,17 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   bucket TEXT PRIMARY KEY,
   count INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS pairs (
+  id TEXT PRIMARY KEY,
+  genre TEXT NOT NULL DEFAULT '',
+  a TEXT NOT NULL,
+  b TEXT NOT NULL,
+  a_spans TEXT NOT NULL DEFAULT '[]',
+  b_spans TEXT NOT NULL DEFAULT '[]',
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS pairs_active ON pairs(active, created_at);
+

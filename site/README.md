@@ -21,7 +21,9 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 - `schema.sql`: D1 のテーブル
 - `cloudflare.config.ts`: Worker、D1、Turnstile、秘密値の設定
 - `build_pairs.py`: ペアの再生成
+- `build_skill.py`: `SKILL.md` を `src/skill.ts` に埋め込む
 - `generate_pairs.py`: OpenAI 互換 API で生成し、kusami-nuki を適用する
+- `src/skill.ts`: 埋め込んだ `SKILL.md`（`build_skill.py` の生成物）
 
 ## デプロイ
 
@@ -29,6 +31,7 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 cd site
 npm install
 python build_pairs.py
+python build_skill.py
 
 # D1 を作る（cf deploy の自動 provision に任せる場合は飛ばせる）
 cf d1 create kusami-ab
@@ -100,14 +103,25 @@ domains: ["ab.example.com"],
 curl -H "Authorization: Bearer $ADMIN_TOKEN" https://<ホスト>/api/summary
 ```
 
-返るのは、全体の A/B/引き分け、位置の偏り、ペア別、タグの回数です。点数や合否は出しません。
+返るのは、全体の A/B/引き分け、位置の偏り、ペア別、タグの回数、最近の理由です。点数や合否は出しません。
 
 ## 管理画面
 
-`https://aoiro-labo.com/kusami-ab/admin` に `ADMIN_TOKEN` を入れると、集計と生成の起動ができます。
+`https://aoiro-labo.com/kusami-ab/admin` に `ADMIN_TOKEN` を入れると、集計と生成ができます。
 
-- 集計: `/api/summary` を `Authorization: Bearer <ADMIN_TOKEN>` で読む
-- 生成: `POST /api/admin/generate` が GitHub Actions の `generate-pairs.yml` を起動する
+### 生成（Workers AI）
+
+外部 API キーは不要です。管理画面でモデル・ジャンル・長さ・プロンプトを入れて「Workers AI で生成」を押すと、Worker が生成し、kusami-nuki を適用して D1 の `pairs` に追加します。追加したペアは公開ページにすぐ出ます。
+
+使えるモデルは `site/src/index.ts` の `ALLOWED_MODELS` にあります。
+
+- `@cf/deepseek-ai/deepseek-v4.1-flash-1017`
+- `@cf/qwen/qwen3.8-27b`
+- `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+
+### 生成（GitHub Actions）
+
+複数モデルをまとめて回す場合は、`generate-pairs.yml` を起動できます。こちらは GitHub とモデル API の設定が必要です。
 
 Worker の環境:
 
