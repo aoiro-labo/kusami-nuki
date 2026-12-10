@@ -65,7 +65,7 @@ python3 evals/ab/model_stats.py --root evals/corpus/generated --results evals/ab
 
 ## オンライン A/B
 
-オンライン版はリポジトリ外で管理している。このリポジトリでは、ローカルの `evals/ab/` と `evals/corpus/review.py` を主に使う。
+オンライン版は停止した。このリポジトリでは、ローカルの `evals/ab/` と `evals/corpus/review.py` を主に使う。
 
 ```bash
 cd site
