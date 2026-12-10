@@ -111,6 +111,19 @@ def analyze(text: str) -> dict:
         if re.match(r"^(しかし|だが|そして|すると|だから|でも|また|一方|つまり|例えば|なお)[、。]", para)
     )
 
+    # 短い文（30字以下）が3つ以上続き、文末が全部ます形だと単調さが立つ
+    masu_short_runs = 0
+    _run = 0
+    for x in sents:
+        if re.search(r"(ます|ました|です|でした|ています|でしょう)。$", x.strip()) and len(x) <= 30:
+            _run += 1
+        else:
+            if _run >= 3:
+                masu_short_runs += 1
+            _run = 0
+    if _run >= 3:
+        masu_short_runs += 1
+
     return {
         "段落数": len(paras),
         "文長CV": round(cv, 2),
@@ -146,7 +159,7 @@ def analyze(text: str) -> dict:
         "丁寧語の文の割合%": round(100 * len([x for x in sents if re.search(r"(です|ます|でした|ました)[。！？]?$", x.strip())]) / max(n_sents, 1), 1),
         "参照ラベル": len(re.findall(r"添付[0-9０-９]|図[0-9０-９]|表[0-9０-９]|[①-⑳]", joined)),
         "ました最大連続": max((len(list(g)) for k, g in __import__("itertools").groupby([bool(re.search(r"(ました|でした)。$", x.strip())) for x in sents]) if k), default=0),
-        "ます形短文3連続": len([1 for run in [[x for x in grp] for key, grp in __import__("itertools").groupby(sents, key=lambda x: bool(re.search(r"(ます|ました|です|でした|ています|でしょう)。$", x.strip())) and len(x) <= 30)] if key and len(run) >= 3]),
+        "ます形短文3連続": masu_short_runs,
         "読み仮名風の括弧": len(re.findall(r"（[ぁ-んー]{1,12}）", joined)),
         "補足の括弧": len([x for x in re.findall(r"（[^（）]{1,30}）", joined) if not re.fullmatch(r"[ぁ-んー]{1,12}", x)]),
         "ていく/てゆく": f"{len(re.findall(r'ていく', joined))}/{len(re.findall(r'てゆく', joined))}",
