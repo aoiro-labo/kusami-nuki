@@ -4,7 +4,7 @@ description: 日本語の記事・報告・告知文などの校閲で「AI臭�
 license: MIT
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_corpus.py *)
 metadata:
-  version: "2.0.0"
+  version: "2.37.0"
 ---
 
 # kusami-nuki（臭み抜き）
