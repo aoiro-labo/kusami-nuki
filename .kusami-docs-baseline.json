@@ -33,7 +33,7 @@
   },
   "evals/corpus/raw/README.md": {
     "lint": 0,
-    "detect_categories": 4
+    "detect_categories": 6
   },
   "evals/corpus/README.md": {
     "lint": 3,

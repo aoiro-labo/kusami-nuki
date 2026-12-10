@@ -1,6 +1,6 @@
 # raw corpus
 
-モデルにジャンル・長さ・文体・傾向を変えて書かせた文章です。校閲前の raw と、一部の kusami-nuki 適用後（applied）を置いています。
+複数のモデルにジャンル・長さ・文体・傾向を変えて書かせた文章です。校閲前の raw と、一部の kusami-nuki 適用後（applied）を置いています。
 
 ## 構成
 
@@ -10,6 +10,7 @@
 - `build_index.py`: `index.json` を再生成します。
 - `review.py`: 行単位のフィードバックツールです。
 - `feedback.jsonl`: フィードバックの保存先です（実行時に作られます）。
+- `story-kishotenketsu-gemini.md`、`story-kishotenketsu-chatgpt.md`: 同じプロンプトで生成した比較用の掌編です。モデル名とプロンプトは `index.json` にあります。
 
 ## index.json の項目
 

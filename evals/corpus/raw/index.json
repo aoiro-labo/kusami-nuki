@@ -386,6 +386,54 @@
       "created_at": "2026-12-10",
       "prompt": "メモアプリを1年使った記録",
       "notes": "長文"
+    },
+    {
+      "id": "story-kishotenketsu-gemini",
+      "file": "story-kishotenketsu-gemini.md",
+      "applied_file": null,
+      "model": "gemini-auto",
+      "generator": "user-prompt",
+      "genre": "小説",
+      "subgenre": "掌編",
+      "style": "だ・である",
+      "tone": "静か",
+      "tendency": [
+        "起承転結",
+        "情景",
+        "総括"
+      ],
+      "length_target": "500",
+      "chars": 556,
+      "lines": 8,
+      "applied_chars": null,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "起承転結のある文章を500文字程度で書いてください",
+      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
+    },
+    {
+      "id": "story-kishotenketsu-chatgpt",
+      "file": "story-kishotenketsu-chatgpt.md",
+      "applied_file": null,
+      "model": "chatgpt-auto",
+      "generator": "user-prompt",
+      "genre": "小説",
+      "subgenre": "掌編",
+      "style": "だ・である",
+      "tone": "静か",
+      "tendency": [
+        "起承転結",
+        "会話",
+        "教訓"
+      ],
+      "length_target": "500",
+      "chars": 555,
+      "lines": 12,
+      "applied_chars": null,
+      "language": "ja",
+      "created_at": "2026-12-10",
+      "prompt": "起承転結のある文章を500文字程度で書いてください",
+      "notes": "モデル自動選択。ユーザーが同一プロンプトで生成"
     }
   ]
 }

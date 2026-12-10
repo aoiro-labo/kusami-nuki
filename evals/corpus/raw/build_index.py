@@ -32,37 +32,69 @@ META = [
 ]
 
 
+EXTERNAL_META = [
+    {
+        "item_id": "story-kishotenketsu-gemini",
+        "model": "gemini-auto",
+        "generator": "user-prompt",
+        "genre": "小説",
+        "subgenre": "掌編",
+        "style": "だ・である",
+        "tone": "静か",
+        "tendency": ["起承転結", "情景", "総括"],
+        "target": "500",
+        "prompt": "起承転結のある文章を500文字程度で書いてください",
+        "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+    },
+    {
+        "item_id": "story-kishotenketsu-chatgpt",
+        "model": "chatgpt-auto",
+        "generator": "user-prompt",
+        "genre": "小説",
+        "subgenre": "掌編",
+        "style": "だ・である",
+        "tone": "静か",
+        "tendency": ["起承転結", "会話", "教訓"],
+        "target": "500",
+        "prompt": "起承転結のある文章を500文字程度で書いてください",
+        "notes": "モデル自動選択。ユーザーが同一プロンプトで生成",
+    },
+]
+
+
+def make_item(item_id, genre, subgenre, style, tone, tendency, target, prompt, notes,
+              model=MODEL, generator=GENERATOR, created=CREATED):
+    raw = ROOT / f"{item_id}.md"
+    if not raw.is_file():
+        raise SystemExit(f"missing: {raw}")
+    text = raw.read_text(encoding="utf-8")
+    applied = ROOT / f"{item_id}.applied.md"
+    applied_text = applied.read_text(encoding="utf-8") if applied.is_file() else None
+    return {
+        "id": item_id,
+        "file": raw.name,
+        "applied_file": applied.name if applied_text is not None else None,
+        "model": model,
+        "generator": generator,
+        "genre": genre,
+        "subgenre": subgenre,
+        "style": style,
+        "tone": tone,
+        "tendency": tendency,
+        "length_target": target,
+        "chars": len(text),
+        "lines": text.count("\n") + 1,
+        "applied_chars": len(applied_text) if applied_text is not None else None,
+        "language": "ja",
+        "created_at": created,
+        "prompt": prompt,
+        "notes": notes,
+    }
+
+
 def main() -> int:
-    items = []
-    for item_id, genre, subgenre, style, tone, tendency, target, prompt, notes in META:
-        raw = ROOT / f"{item_id}.md"
-        if not raw.is_file():
-            raise SystemExit(f"missing: {raw}")
-        text = raw.read_text(encoding="utf-8")
-        applied = ROOT / f"{item_id}.applied.md"
-        applied_text = applied.read_text(encoding="utf-8") if applied.is_file() else None
-        items.append(
-            {
-                "id": item_id,
-                "file": raw.name,
-                "applied_file": applied.name if applied_text is not None else None,
-                "model": MODEL,
-                "generator": GENERATOR,
-                "genre": genre,
-                "subgenre": subgenre,
-                "style": style,
-                "tone": tone,
-                "tendency": tendency,
-                "length_target": target,
-                "chars": len(text),
-                "lines": text.count("\n") + 1,
-                "applied_chars": len(applied_text) if applied_text is not None else None,
-                "language": "ja",
-                "created_at": CREATED,
-                "prompt": prompt,
-                "notes": notes,
-            }
-        )
+    items = [make_item(*row) for row in META]
+    items.extend(make_item(**meta) for meta in EXTERNAL_META)
     index = {
         "version": 1,
         "created_at": CREATED,
