@@ -90,24 +90,66 @@ PATTERNS = [
     ("数の宣言", re.compile(r"(ポイント|要点|理由|特徴|魅力)は[0-9０-９一二三四五六七八九]+つ(です|あります)"), "数を宣言する文は中身とまとめるか削れないか"),
     ("比喩動詞", re.compile(r"静かに壊れ|地味に効|じわじわ効|時間を溶か|時間が溶け|(?:仕様|前提|関係|信頼|秩序|空気|議論|計画|方針|文化|組織|プロセス|データ|コード|システム)が[^。]{0,12}(?:壊れ|崩れ|効く|倒れ)|(?:安全|共通|どちらか)側に倒"), "抽象的な主語に身体性の比喩動詞を結びつけていないか"),
     ("直訳調", re.compile(r"することが可能|することができる|という状態にある|という形で|を行うことが|を実施することが"), "直訳調の言い回しを、直接の述語にできないか"),
-    ("太字ラベル", re.compile(r"^\s*(?:[-*]\s*)?\*\*[^*]+\*\*\s*[:：]"), "箇条書きの先頭の太字ラベルとコロンを外せないか"),
+    ("太字ラベル", re.compile(r"^\s*(?:[-*]\s*|\d+[.．]\s*)?\*\*[^*]+\*\*\s*[:：]"), "箇条書きの先頭の太字ラベルとコロンを外せないか"),
+    ("スロップ語彙", re.compile(r"手触り|肌感|温度感|熱量|解像度|腹落ち|本質的|等身大|営み|土台|羅針盤|起爆剤|触媒|虚飾|境地|美学|深淵|宿命|正本"), "抽象的な評価語や比喩名詞で、具体物を言い換えていないか"),
+    ("言い切りを避ける", re.compile(r"と言えるでしょう|といえるでしょう|と言えましょう|と思われます|と言わざるを得ません"), "言い切れる内容を、含みのある言い方で逃げていないか"),
+    ("行末のコロン", re.compile(r"[：:]$"), "行末のコロンで受けず、文として書けないか"),
+    ("ダッシュの演出", re.compile(r"——|―{2,}|—{2,}"), "ダッシュで間や強調を演出していないか"),
+    ("比喩の見出し", None, "短い見出しが、本文の語ではなく比喩のラベルになっていないか"),  # 特殊処理
+    ("文末の同型反復", None, "同じ文末が3文以上続いていないか"),  # 特殊処理
     ("短い主題の読点", None, "短い主題の後の「は、」は間のためだけの読点になっていないか"),  # 特殊処理
 ]
+
+METAPHOR_HEADING = re.compile(
+    r"^#{1,6}\s*(?:.{0,10}の(?:正体|壁|入り口|入口|地図|羅針盤|土台|温度|余白|芯|重力|輪郭|静けさ|向こう側|裏側|処方箋|レシピ|設計図)|"
+    r"深淵|羅針盤|処方箋|レシピ|設計図|土台|エンジン|燃料|エッセンス|酵母|触媒)\s*$"
+)
+SENTENCE_ENDINGS = ("でしょう", "だろう", "でした", "ました", "ですね", "ます", "です", "である", "だ")
+
+
+def sentence_end_group(sentence: str) -> str | None:
+    stripped = sentence.strip().rstrip("。！？!? 　")
+    for name in SENTENCE_ENDINGS:
+        if stripped.endswith(name):
+            return name
+    return None
 
 
 def lint_lines(lines):
     findings = []
+    in_fence = False
     for i, line in enumerate(lines, 1):
         text = line.strip()
-        if not text:
+        if text.startswith("```"):
+            in_fence = not in_fence
             continue
+        if in_fence or not text:
+            continue
+        if METAPHOR_HEADING.match(text):
+            findings.append({"line": i, "kind": "比喩の見出し", "match": text, "note": "短い見出しが、本文の語ではなく比喩のラベルになっていないか"})
+        masked_line = mask_quoted(text)
+        run = 0
+        previous = None
+        reported = False
+        for sentence in re.split(r"(?<=[。！？])", masked_line):
+            if not sentence.strip():
+                continue
+            group = sentence_end_group(sentence)
+            if group and group == previous:
+                run += 1
+            else:
+                run = 1 if group else 0
+            previous = group
+            if run >= 3 and not reported:
+                findings.append({"line": i, "kind": "文末の同型反復", "match": sentence.strip()[-24:], "note": "同じ文末が3文以上続いていないか"})
+                reported = True
         for name, pat, note in PATTERNS:
             if name == "地の文の鉤括弧":
                 for m in re.finditer(r"「[^」]{1,40}」", text):
                     if is_dialogue_quote(text, m):
                         continue
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
-            elif name == "短い主題の読点":
+            elif name in ("短い主題の読点", "比喩の見出し", "文末の同型反復"):
                 continue
             elif name == "記法(行末\\)":
                 if text.endswith("\\"):
@@ -119,6 +161,9 @@ def lint_lines(lines):
         # 引用内は除いて、否定対比を見る
         for m in re.finditer(r"ではなく", masked):
             findings.append({"line": i, "kind": "否定対比", "match": m.group(0), "note": "否定してから肯定する対比が連続していないか"})
+        # 引用内の「AではなくB」は、言及か使用かを人が見分けられるよう別に出す
+        for m in re.finditer(r"「[^」]{0,80}ではなく[^」]{0,80}」", text):
+            findings.append({"line": i, "kind": "引用内の否定対比", "match": m.group(0)[:40], "note": "引用した型を、説明の言及として残すか、使用として直すか"})
         # 否定と肯定を2文に分けた対比（Aではない。むしろBだ。など）
         sents = [s for s in re.split(r"(?<=[。！？])", masked) if s.strip()]
         for first, second in zip(sents, sents[1:]):
@@ -142,7 +187,7 @@ def lint_lines(lines):
                 continue
             start = max(body.rfind("。", 0, m.start()), body.rfind("、", 0, m.start()), body.rfind("「", 0, m.start()), body.rfind("『", 0, m.start()), body.rfind("（", 0, m.start()), body.rfind("：", 0, m.start()))
             topic = body[start + 1:m.start()]
-            limit = 10 if m.group(0).startswith("も") else 6
+            limit = 14 if m.group(0).startswith(("も", "が")) else 18
             if 1 <= len(topic) <= limit and "　" not in topic and "（" not in topic and "）" not in topic and not re.search(r"(こそ|しか|さえ|に|へ|と|から|まで|より|て)$", topic):
                 findings.append({"line": i, "kind": "短い主題の読点", "match": topic + m.group(0), "note": "短い主題の後の読点は間のためだけの読点になっていないか"})
         # 読み仮名風の括弧と補足の括弧の混在は行単位でも拾う
@@ -189,7 +234,8 @@ def main() -> int:
     if raw.startswith("---"):
         end = raw.find("\n---", 3)
         if end != -1:
-            raw = raw[end + 4:]
+            prefix = raw[: end + 4]
+            raw = "\n" * prefix.count("\n") + raw[end + 4:]
     lines = raw.split("\n")
     findings = lint_lines(lines)
     if as_json:

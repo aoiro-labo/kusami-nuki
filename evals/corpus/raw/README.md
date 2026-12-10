@@ -1,6 +1,6 @@
 # raw corpus
 
-DeepSeek V4.1 Flash（このセッション）が素の状態で書いた文章です。ジャンル・長さ・文体・傾向を変えてあります。校閲前の raw と、一部の kusami-nuki 適用後（applied）を置いています。
+モデルにジャンル・長さ・文体・傾向を変えて書かせた文章です。校閲前の raw と、一部の kusami-nuki 適用後（applied）を置いています。
 
 ## 構成
 

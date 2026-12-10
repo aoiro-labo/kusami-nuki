@@ -10,5 +10,5 @@ fi
 export PYTHONIOENCODING=utf-8
 export PYTHONUTF8=1
 
-"$PY" evals/check_docs.py --strict
+"$PY" evals/check_docs.py --strict --require-yomiyasu
 "$PY" evals/test_regressions.py

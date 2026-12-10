@@ -1,11 +1,6 @@
 # 開発の進め方
 
-このリポジトリの開発は、yomiyasu（nanaism/yomiyasu）の進め方を参考にしている。特に次の4点を重視する。
-
-1. 意味を変えないことを最優先にする
-2. 決まった形はスクリプトで検査し、点数を合格点にしない
-3. 境界値のコーパスで誤検出を測る
-4. 指示文（SKILL.md）とドキュメント自身も同じ検査にかける
+このリポジトリの開発は yomiyasu（nanaism/yomiyasu）の進め方を参考にしている。意味を変えないことを最優先にし、決まった形はスクリプトで検査する。点数は合格点にせず、境界値のコーパスで誤検出を測る。指示文（SKILL.md）とドキュメント自身も同じ検査にかける。
 
 ## 変更の順
 
@@ -13,9 +8,22 @@
 2. `evals/test_regressions.py` に失敗するテストを書く
 3. `skills/kusami-nuki/scripts/` を直す
 4. `python evals/test_regressions.py` と `python evals/run_evals.py` を通す
-5. 変更したドキュメントを `python evals/check_docs.py` で点検し、候補が増えた分を読む
-6. 使用として直したとき、または言及として残すと決めたときだけ `--update-baseline` で基準を更新する
-7. コミットする
+5. 変更したドキュメントを `python evals/check_docs.py` で点検する
+6. 候補が増えた分を読み、言及か使用かを見分ける。使用なら直し、言及として残すなら `--update-baseline` で基準を更新する
+7. kusami-nuki と yomiyasu の両方で本文を読み直し、余計な裏事情と蛇足を落とす
+8. コミットする
+
+## コミット前の校閲
+
+コミットの前に、必ず次の3つを行う。
+
+- kusami-nuki の lint と detect を、変更したドキュメントにかける
+- yomiyasu の lint を同じドキュメントにかけ、指摘を読む
+- 両方の指摘を照らし合わせ、yomiyasu だけが拾った箇所は kusami-nuki 側の検出漏れか、引用内の言及かを切り分ける
+
+`evals/check_docs.py` は、yomiyasu が見つかれば自動でクロスチェックする。yomiyasu の規則に対応する kusami-nuki の検出がない場合と、同じ行の指摘が kusami-nuki 側で候補になっていない場合は、`--strict` で失敗する。yomiyasu の場所は `--yomiyasu` か環境変数 `YOMIYASU_LINT` で指定できる。pre-commit は `--require-yomiyasu` 付きで走るため、yomiyasu が見つからない場合はコミット前に止まる。
+
+検出漏れなら、`kusami_lint.py` か `kusami_detect.py` に検出を足し、回帰テストを書く。引用内の言及なら、候補にしない理由を残す。どちらの場合も本文を直す前に判断を記録する。
 
 ## 検査の層
 
@@ -27,7 +35,7 @@
 - `evals/test_regressions.py`: 誤検出・環境依存の回帰テスト
 - `evals/corpus/`: 境界値コーパス
 - `evals/ab/`: 人の A/B 読み比べ
-- `evals/check_docs.py`: ドキュメント自身の自己校閲
+- `evals/check_docs.py`: ドキュメント自身の自己校閲と yomiyasu との照合
 
 ## 多モデル・多ジャンルの生成と A/B
 
@@ -45,7 +53,7 @@ python3 evals/ab/make_pairs.py --root evals/corpus/generated --out evals/ab/pair
 python3 evals/ab/ab_test.py --pairs evals/ab/pairs.generated.json
 ```
 
-A/B は左右ランダム・ブラインドで行い、理由とタグを残す。集計は `summarize.py`。点数は出さない。どの型を許容するかは、結果と本文を読んで決める。
+A/B は左右ランダムとブラインドで行い、理由とタグを残す。集計は `summarize.py`。点数は出さない。どの型を許容するかは結果と本文を読んで決める。
 
 生成から集計までをまとめて回す場合は `pipeline.py` を使う。判断だけを人が行う。
 
@@ -53,7 +61,7 @@ A/B は左右ランダム・ブラインドで行い、理由とタグを残す�
 python3 evals/ab/pipeline.py run --config evals/ab/pipeline.example.json
 ```
 
-モデル別の日本語や構成の傾向は、`model_stats.py` で生の出力の候補を集計する。
+モデル別の日本語や構成の傾向は `model_stats.py` で生の出力の候補を集計する。
 
 ```bash
 python3 evals/ab/model_stats.py --root evals/corpus/generated --results evals/ab/results
@@ -62,17 +70,6 @@ python3 evals/ab/model_stats.py --root evals/corpus/generated --results evals/ab
 ## 点数を目的にしない
 
 候補数は合否ではない。点数を下げること自体を目的にすると、かえって不自然な短文や別の型が増える。候補は本文を読み直すための入口として扱う。
-
-## オンライン A/B
-
-このリポジトリでは、ローカルの `evals/ab/` と `evals/corpus/review.py` を主に使う。
-
-```bash
-cd site
-npm install
-python build_pairs.py
-cf deploy --secrets-file .dev.vars
-```
 
 ## 参考
 

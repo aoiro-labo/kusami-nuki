@@ -180,6 +180,40 @@ def analyze(text: str) -> dict:
     _items = [ln.strip() for ln in text.split("\n") if re.match(r"^\s*[-・*] ", ln)]
     longest_item = max((len(x) for x in _items), default=0)
     two_sent_items = sum(1 for x in _items if x.count("。") >= 2)
+    prose_lines = 0
+    in_code = False
+    for ln in lines:
+        stripped = ln.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not stripped:
+            continue
+        if stripped.startswith(("#", "|", ">")):
+            continue
+        prose_lines += 1
+    list_ratio = len(_items) / max(prose_lines, 1)
+    bold_spans = len(re.findall(r"\*\*[^*]+\*\*", joined))
+    katakana_runs = len(re.findall(r"[ァ-ヴー]{4,}", joined))
+    repeat_runs = 0
+    for para in paras:
+        end_groups = []
+        for sentence in split_sentences(para):
+            stripped = sentence.strip().rstrip("。！？!? 　")
+            group = ""
+            for name in ("でしょう", "だろう", "でした", "ました", "ですね", "ます", "です", "である", "だ"):
+                if stripped.endswith(name):
+                    group = name
+                    break
+            end_groups.append(group)
+        run = 1
+        for prev, cur in zip(end_groups, end_groups[1:]):
+            if cur and cur == prev:
+                run += 1
+                if run == 3:
+                    repeat_runs += 1
+            else:
+                run = 1
 
     # 短い文（30字以下）が3つ以上続き、文末が全部ます形だと単調さが立つ
     masu_short_runs = 0
@@ -246,6 +280,13 @@ def analyze(text: str) -> dict:
         "直訳調": len(re.findall(r"することが可能|することができる|という状態にある|という形で|を行うことが|を実施することが", joined)),
         "太字ラベル": len(re.findall(r"^\s*(?:[-*]\s*)?\*\*[^*]+\*\*\s*[:：]", joined, re.MULTILINE)),
         "否定と肯定の対比": len(re.findall(r"(?:ない|ません|ではない|ではありません)[。！？]\s*(?:むしろ|逆に|本当は|実は|要は|つまり|ただ|ただし)[^。]{1,60}(?:だ|です|である|します|する)[。！？]", joined)),
+        "箇条書き比率%": round(100 * list_ratio, 1),
+        "太字/1000字": round(1000 * bold_spans / max(n_chars, 1), 1),
+        "カタカナ語/1000字": round(1000 * katakana_runs / max(n_chars, 1), 1),
+        "スロップ語彙": len(re.findall(r"手触り|肌感|温度感|熱量|解像度|腹落ち|本質的|等身大|営み|土台|羅針盤|起爆剤|触媒|虚飾|境地|美学|深淵|宿命|正本", joined)),
+        "文末の同型反復": repeat_runs,
+        "行末のコロン": sum(1 for ln in lines if re.search(r"[：:]\s*$", ln)),
+        "比喩の見出し": sum(1 for ln in lines if re.match(r"^#{1,6}\s*(?:.{0,10}の(?:正体|壁|入り口|入口|地図|羅針盤|土台|温度|余白|芯|重力|輪郭|静けさ|向こう側|裏側|処方箋|レシピ|設計図)|深淵|羅針盤|処方箋|レシピ|設計図|土台|エンジン|燃料|エッセンス|酵母|触媒)\s*$", ln)),
         "記法(**)": joined.count("**"),
         "記法(行末\\)": sum(1 for l in lines if l.rstrip().endswith("\\")),
     }
@@ -287,7 +328,15 @@ THRESHOLDS = {
     "直訳調": (">=2 は直訳調の候補", lambda v, r: v >= 2),
     "太字ラベル": (">=1 は箇条書きのラベルとコロンの候補", lambda v, r: v >= 1),
     "否定と肯定の対比": (">=1 は2文対比の候補", lambda v, r: v >= 1),
+    "箇条書き比率%": (">=15% は箇条書きへの寄りの候補", lambda v, r: v >= 15),
+    "太字/1000字": (">=10 は太字への寄りの候補", lambda v, r: v >= 10),
+    "カタカナ語/1000字": (">=20 はカタカナ語への寄りの候補", lambda v, r: v >= 20),
+    "スロップ語彙": (">=2 は抽象語・比喩名詞の候補", lambda v, r: v >= 2),
+    "文末の同型反復": (">=1 は文末の単調さの候補", lambda v, r: v >= 1),
+    "行末のコロン": (">=1 は行末のコロンの候補", lambda v, r: v >= 1),
+    "比喩の見出し": (">=1 は見出しの比喩の候補", lambda v, r: v >= 1),
     "感嘆符": (">=5 は温度の候補", lambda v, r: v >= 5),
+    "絵文字": (">=1 は絵文字の候補", lambda v, r: v >= 1),
     "記法(**)": ("1以上は除去", lambda v, r: v >= 1),
     "記法(行末\\)": ("1以上は除去", lambda v, r: v >= 1),
 }

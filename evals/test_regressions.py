@@ -109,6 +109,18 @@ class YomiyasuLayerTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("- **速度**: 速い\n")]
         self.assertIn("太字ラベル", kinds)
 
+    def test_ordered_bold_label_is_flagged(self):
+        kinds = [f["kind"] for f in lint("1. **速度**：速い\n")]
+        self.assertIn("太字ラベル", kinds)
+
+    def test_long_topic_comma_is_flagged(self):
+        kinds = [f["kind"] for f in lint("このリポジトリの開発は、yomiyasu を参考にする。\n")]
+        self.assertIn("短い主題の読点", kinds)
+
+    def test_quoted_negative_parallelism_is_flagged(self):
+        kinds = [f["kind"] for f in lint("「AではなくB」という型。\n")]
+        self.assertIn("引用内の否定対比", kinds)
+
     def test_negation_affirmation_is_flagged(self):
         kinds = [f["kind"] for f in lint("これは速さではない。むしろ軽さだ。\n")]
         self.assertIn("否定と肯定の対比", kinds)
@@ -116,6 +128,40 @@ class YomiyasuLayerTest(unittest.TestCase):
     def test_quoted_denial_is_not_flagged(self):
         kinds = [f["kind"] for f in lint("「AではなくB」という型。\n")]
         self.assertNotIn("否定対比", kinds)
+
+
+class YomiyasuParityTest(unittest.TestCase):
+    def test_sentence_end_repetition_is_flagged(self):
+        kinds = [f["kind"] for f in lint("これはAです。これはBです。これはCです。\n")]
+        self.assertIn("文末の同型反復", kinds)
+
+    def test_say_hedge_is_flagged(self):
+        kinds = [f["kind"] for f in lint("大切なのは記録だと言えるでしょう。\n")]
+        self.assertIn("言い切りを避ける", kinds)
+
+    def test_trailing_colon_is_flagged(self):
+        kinds = [f["kind"] for f in lint("手順：\n")]
+        self.assertIn("行末のコロン", kinds)
+
+    def test_metaphor_heading_is_flagged(self):
+        kinds = [f["kind"] for f in lint("### 記録の土台\n")]
+        self.assertIn("比喩の見出し", kinds)
+
+    def test_slop_vocabulary_is_flagged(self):
+        kinds = [f["kind"] for f in lint("土台そのものが古い。\n")]
+        self.assertIn("スロップ語彙", kinds)
+
+    def test_dash_decoration_is_flagged(self):
+        kinds = [f["kind"] for f in lint("前——後\n")]
+        self.assertIn("ダッシュの演出", kinds)
+
+    def test_list_ratio_is_flagged(self):
+        flags = detect("- 一\n- 二\n- 三\n- 四\n本文。\n")["候補カテゴリ数"]
+        self.assertGreaterEqual(flags, 1)
+
+    def test_emoji_is_flagged(self):
+        flags = detect("完了🚨\n")["候補カテゴリ数"]
+        self.assertGreaterEqual(flags, 1)
 
 
 class BoundaryCorpusTest(unittest.TestCase):
@@ -128,7 +174,10 @@ class BoundaryCorpusTest(unittest.TestCase):
     def test_quote_corpus_keeps_narrative_quote_candidates(self):
         findings = lint((CORPUS / "natural_quotes.md").read_text(encoding="utf-8"))
         self.assertTrue(findings)
-        self.assertTrue(all(f["kind"] == "地の文の鉤括弧" for f in findings))
+        self.assertTrue(any(f["kind"] == "地の文の鉤括弧" for f in findings))
+        self.assertTrue(
+            all(f["kind"] in ("地の文の鉤括弧", "引用内の否定対比") for f in findings)
+        )
 
     def test_dialogue_corpus_has_no_narrative_quote_metric(self):
         metrics = detect((CORPUS / "natural_dialogue.md").read_text(encoding="utf-8"))

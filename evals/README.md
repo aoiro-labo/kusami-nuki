@@ -26,20 +26,14 @@
 
 ## 回帰テストと境界コーパス
 
-検出スクリプトの誤検出と環境依存は、`python3 evals/test_regressions.py` で確認します。セリフの「」を地の文として拾わないこと、引用内の読点を候補にしないこと、近接反復が窓ずれで水増しされないこと、cp932 のコンソールでも落ちないことを見ます。日常語・慣用句・セリフ・引用の短い文書は `evals/corpus/` に置き、`BoundaryCorpusTest` が検査します。
+検出スクリプトの誤検出と環境依存は `python3 evals/test_regressions.py` で確認します。セリフの「」を地の文として拾わないこと、引用内の読点を候補にしないこと、近接反復が窓ずれで水増しされないこと、cp932 のコンソールでも落ちないことが検査項目です。日常語・慣用句・セリフ・引用の短い文書は `evals/corpus/` にあります。`BoundaryCorpusTest` がこの4本を検査します。
 
 ## ドキュメントの自己校閲
 
-README、CHANGELOG、docs、evals/README、SKILL.md は、コミット前に `python3 evals/check_docs.py` で点検します。候補数は `.kusami-docs-baseline.json` と比べ、増えていたら `--strict` が失敗します。候補には型の名前への言及も含まれるので、増えた分を読んで言及か使用かを見分け、使用を直したときと言及として残すときだけ `--update-baseline` で更新します。
+点検はコミット前です。README、CHANGELOG、docs、evals/README、SKILL.md に `python3 evals/check_docs.py` を実行します。候補数は `.kusami-docs-baseline.json` と比べ、増えていたら `--strict` の失敗条件です。候補には型の名前への言及も含まれるため、増えた分を読んで言及か使用かを見分けます。使用を直したときと言及として残すときだけ `--update-baseline` で更新します。
 
-`git config core.hooksPath .githooks` を設定すると、pre-commit で `check_docs.py --strict` と `test_regressions.py` が走ります。GitHub Actions でも同じ検査を回します。
+`git config core.hooksPath .githooks` を設定すると、pre-commit で `check_docs.py --strict` と `test_regressions.py` が走ります。`check_docs.py` は yomiyasu の lint も見つけてクロスチェックします。GitHub Actions でも同じ検査です。
 
-## 仕込み検証（case-05〜07）について
+## 仕込みケース
 
-case-05〜07 は検出対象の型を意図的に仕込んだ文章で、仕込んだ項目の一覧が各 case の expected にあります。2026-12-10 にスキルを読み込ませたエージェントで実際に校閲し、仕込みごとに「直った／指摘に留まった／残った（判断の分かれ目）」を照合した結果を expected に併記しました。校閲後の本文は各 case の after、校閲したエージェントの報告は report にあります。
-
-記法・空行・文末の連続のような数えられる型は、検出スクリプトの候補と合わせてほぼ外れました。未来予告と決め台詞は、小説では線引きどおり本文を変えずに確認事項と演出の範囲に振り分けられました。情報を持つ三連と告知文の定型の締めは、消さずに残す判断になりました。
-
-case-08（驚き屋風）では、初回の検出で候補が0件だったため、誇張語彙と感嘆符・絵文字のカウントを検出スクリプトに追加しました。
-
-検出スクリプト側の漏れもこの検証で2件見つけて直しました（「わけではありません」が二重否定のパターンに当たらなかったことと、格言の候補が「〜がある。」で終わる文を取りこぼしていたこと）。
+case-05〜08 は、検出対象の型を意図的に仕込んだ文章です。仕込んだ項目の一覧は各ケースの expected にあり、校閲後の本文は after、校閲したエージェントの報告は report にあります。数えられる型は検出スクリプトの候補と照合し、小説の未来予告や決め台詞は本文を変えずに確認事項と演出の範囲へ振り分けます。情報を持つ三連や告知文の定型の締めは、消さずに残す判断です。
