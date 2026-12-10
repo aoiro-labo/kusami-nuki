@@ -345,6 +345,10 @@ class WebNovelConventionTest(unittest.TestCase):
         kinds = [f["kind"] for f in lint("彼は深々と頭を下げ、小さく息を吐いた。\n")]
         self.assertIn("動作の定型", kinds)
 
+    def test_lesson_ending_is_flagged(self):
+        kinds = [f["kind"] for f in lint("今度は、忘れ物をしないように。\n")]
+        self.assertIn("教訓の定型", kinds)
+
 
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):

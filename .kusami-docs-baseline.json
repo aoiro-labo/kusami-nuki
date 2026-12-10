@@ -1,7 +1,7 @@
 {
   "CHANGELOG.md": {
-    "lint": 10,
-    "detect_categories": 8
+    "lint": 11,
+    "detect_categories": 9
   },
   "CREDITS.md": {
     "lint": 20,
@@ -11,9 +11,13 @@
     "lint": 0,
     "detect_categories": 2
   },
+  "docs/evaluation.md": {
+    "lint": 19,
+    "detect_categories": 5
+  },
   "docs/limitations.md": {
-    "lint": 27,
-    "detect_categories": 6
+    "lint": 30,
+    "detect_categories": 7
   },
   "docs/research.md": {
     "lint": 56,
