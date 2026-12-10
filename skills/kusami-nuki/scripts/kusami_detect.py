@@ -13,6 +13,52 @@ import sys
 from pathlib import Path
 
 
+SPEECH_VERBS = (
+    r"(?:言った|言っていた|聞いた|答えた|話した|尋ねた|訊いた|叫んだ|呟いた|"
+    r"囁いた|怒鳴った|続けた|返した|応じた|呼びかけた|付け加えた|つぶやいた|"
+    r"もらした|語った|述べた|書いた|説明した)"
+)
+SPEECH_AFTER = re.compile(r"^\s*(?:と|って)[^。！？]{0,12}?" + SPEECH_VERBS)
+CONCEPT_AFTER = re.compile(
+    r"^\s*(?:と|って)\s*(?:いう|いった|いわれる|いわゆる|呼ば|呼ばれ|みな|みなし|考え|捉え)"
+)
+SPEECH_VERB_BEFORE = re.compile(
+    r"(?:言った|言っていた|聞いた|答えた|話した|尋ねた|訊いた|叫んだ|呟いた|"
+    r"囁いた|怒鳴った|続けた|返した|応じた|呼びかけた|付け加えた|つぶやいた|"
+    r"もらした|語った|述べた|書いた|説明した)[。、]?\s*$"
+)
+
+
+def is_dialogue_quote(text: str, match: re.Match) -> bool:
+    """「」が発話かどうかを、行頭と前後の発話動詞から判定する。"""
+    if text.lstrip().startswith("「") and text.find("「") == match.start():
+        return True
+    after = text[match.end():]
+    if CONCEPT_AFTER.match(after):
+        return False
+    if SPEECH_AFTER.match(after):
+        return True
+    if SPEECH_VERB_BEFORE.search(text[:match.start()]):
+        return True
+    return False
+
+
+def narrative_quote_count(para: str) -> int:
+    return sum(
+        1
+        for m in re.finditer(r"「[^」]{1,40}」", para)
+        if not is_dialogue_quote(para, m)
+    )
+
+
+def _utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
 def split_sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[。！？])", text) if len(s.strip()) >= 2]
 
@@ -71,10 +117,22 @@ def analyze(text: str) -> dict:
     repeat_phrases: dict[str, int] = {}
     for g, positions in grams.items():
         for a, b in zip(positions, positions[1:]):
-            if b - a <= 300 and g not in seen_pairs:
-                near_repeats += 1
-                seen_pairs.add(g)
-                repeat_phrases[g] = repeat_phrases.get(g, 0) + 1
+            if b - a > 300:
+                continue
+            # 同じ反復を8グラムの窓ずれで二重に数えないよう、左右へ最大一致まで伸ばす
+            left = 0
+            while a - left - 1 >= 0 and b - left - 1 >= 0 and joined[a - left - 1] == joined[b - left - 1]:
+                left += 1
+            right = 8
+            while a + right < len(joined) and b + right < len(joined) and joined[a + right] == joined[b + right]:
+                right += 1
+            key = (a - left, b - left, left + right)
+            if key in seen_pairs:
+                continue
+            seen_pairs.add(key)
+            near_repeats += 1
+            phrase = joined[a - left:a - left + left + right][:40]
+            repeat_phrases[phrase] = repeat_phrases.get(phrase, 0) + 1
 
     # 三連候補：読点2つ以上で要素が並ぶ文
     triple_candidates = sum(
@@ -160,7 +218,7 @@ def analyze(text: str) -> dict:
         "格言・決め台詞候補": aphorism,
         "接続詞で始まる段落": conj_start,
         "句点の後の括弧": len(re.findall(r"。（", joined)),
-        "地の文の鉤括弧/1000字": round(1000 * sum(len(re.findall(r"「[^」]{1,40}」", para)) for para in paras if not para.startswith("「")) / max(n_chars, 1), 1),
+        "地の文の鉤括弧/1000字": round(1000 * sum(narrative_quote_count(para) for para in paras) / max(n_chars, 1), 1),
         "三点リーダー/1000字": round(1000 * joined.count("…") / max(n_chars, 1), 1),
         "括弧補足/1000字": round(1000 * len(re.findall(r"（[^（）]{1,40}）", joined)) / max(n_chars, 1), 1),
         "隣接文長差": round(statistics.mean([abs(a - b) for a, b in zip(sent_lens, sent_lens[1:])]) if len(sent_lens) > 1 else 0, 1),
@@ -228,6 +286,7 @@ THRESHOLDS = {
 
 
 def main() -> int:
+    _utf8_stdio()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     as_json = "--json" in sys.argv
     if not args:

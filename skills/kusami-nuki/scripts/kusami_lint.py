@@ -16,6 +16,61 @@ import re
 import sys
 from pathlib import Path
 
+
+SPEECH_VERBS = (
+    r"(?:言った|言っていた|聞いた|答えた|話した|尋ねた|訊いた|叫んだ|呟いた|"
+    r"囁いた|怒鳴った|続けた|返した|応じた|呼びかけた|付け加えた|つぶやいた|"
+    r"もらした|語った|述べた|書いた|説明した)"
+)
+SPEECH_AFTER = re.compile(r"^\s*(?:と|って)[^。！？]{0,12}?" + SPEECH_VERBS)
+CONCEPT_AFTER = re.compile(
+    r"^\s*(?:と|って)\s*(?:いう|いった|いわれる|いわゆる|呼ば|呼ばれ|みな|みなし|考え|捉え)"
+)
+SPEECH_VERB_BEFORE = re.compile(
+    r"(?:言った|言っていた|聞いた|答えた|話した|尋ねた|訊いた|叫んだ|呟いた|"
+    r"囁いた|怒鳴った|続けた|返した|応じた|呼びかけた|付け加えた|つぶやいた|"
+    r"もらした|語った|述べた|書いた|説明した)[。、]?\s*$"
+)
+
+
+def is_dialogue_quote(text: str, match: re.Match) -> bool:
+    """「」が発話かどうかを、行頭と前後の発話動詞から判定する。"""
+    if text.lstrip().startswith("「") and text.find("「") == match.start():
+        return True
+    after = text[match.end():]
+    if CONCEPT_AFTER.match(after):
+        return False
+    if SPEECH_AFTER.match(after):
+        return True
+    if SPEECH_VERB_BEFORE.search(text[:match.start()]):
+        return True
+    return False
+
+
+def mask_quoted(text: str) -> str:
+    """鉤括弧・二重鉤括弧・括弧の内側を同じ長さの空白に置き換える。"""
+    pairs = {"「": "」", "『": "』", "（": "）", "(": ")"}
+    closers = {v: k for k, v in pairs.items()}
+    chars = list(text)
+    stack: list[tuple[str, int]] = []
+    for i, ch in enumerate(text):
+        if ch in pairs:
+            stack.append((ch, i))
+        elif ch in closers and stack and stack[-1][0] == closers[ch]:
+            _, start = stack.pop()
+            for j in range(start + 1, i):
+                chars[j] = "　"
+    return "".join(chars)
+
+
+def _utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
 PATTERNS = [
     ("もちろん", re.compile(r"もちろん"), "当たり前を持ち出す構成になっていないか"),
     ("二重否定", re.compile(r"わけでは(ない|ありません)|わけでもない|なくはない|ということではない"), "言い切りの強さが変わらない形に直せるか"),
@@ -45,9 +100,9 @@ def lint_lines(lines):
             continue
         for name, pat, note in PATTERNS:
             if name == "地の文の鉤括弧":
-                if text.startswith("「"):
-                    continue
                 for m in re.finditer(r"「[^」]{1,40}」", text):
+                    if is_dialogue_quote(text, m):
+                        continue
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
             elif name == "短い主題の読点":
                 continue
@@ -58,12 +113,14 @@ def lint_lines(lines):
                 for m in pat.finditer(text):
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
         # 短い主題の「は、」「が、」「も、」は特殊処理（主題の長さを測る）
-        body = re.sub(r"^[-*0-9.\s]+", "", text)
+        body = re.sub(r"^[-*0-9.\s]+", "", mask_quoted(text))
         for m in re.finditer(r"[はがも]、", body):
-            start = max(body.rfind("。", 0, m.start()), body.rfind("、", 0, m.start()), body.rfind("「", 0, m.start()), body.rfind("（", 0, m.start()), body.rfind("：", 0, m.start()))
+            if m.start() > 0 and body[m.start() - 1] in "」』）)":
+                continue
+            start = max(body.rfind("。", 0, m.start()), body.rfind("、", 0, m.start()), body.rfind("「", 0, m.start()), body.rfind("『", 0, m.start()), body.rfind("（", 0, m.start()), body.rfind("：", 0, m.start()))
             topic = body[start + 1:m.start()]
             limit = 10 if m.group(0).startswith("も") else 6
-            if 1 <= len(topic) <= limit and "（" not in topic and "）" not in topic and not re.search(r"(こそ|しか|さえ|に|へ|と|から|まで|より|て)$", topic):
+            if 1 <= len(topic) <= limit and "　" not in topic and "（" not in topic and "）" not in topic and not re.search(r"(こそ|しか|さえ|に|へ|と|から|まで|より|て)$", topic):
                 findings.append({"line": i, "kind": "短い主題の読点", "match": topic + m.group(0), "note": "短い主題の後の読点は間のためだけの読点になっていないか"})
         # 読み仮名風の括弧と補足の括弧の混在は行単位でも拾う
         readings = re.findall(r"（[ぁ-んー]{1,12}）", text)
@@ -94,6 +151,7 @@ def tail_sentences(lines):
 
 
 def main() -> int:
+    _utf8_stdio()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     as_json = "--json" in sys.argv
     if "--tail" in sys.argv:
