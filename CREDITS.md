@@ -21,5 +21,7 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 - peryton 氏の [note 記事「AIが書いた文章は、ほんとうにゴミなのか？」](https://note.com/nice_loris4267/n/nfa3f4e08a8ae)：スロップは理路が薄いまま補助線だけが増えた文章だという整理を取り入れた。薄さの判定で、補助線が理路を支えているかを見る
 - 大西夢氏の卒業論文「AI生成文からみた「自然な日本語」についての研究」（広島大学文学部, 2025年度）：読点・文長・段落・接続詞・文末・TTR・表現態度の比較と、読み手の認識と統計的特徴のずれを、判定の考え方と限界の記述に取り入れた
 - coji 氏の [Zenn 記事「AI臭は語彙よりリズムに出る」](https://zenn.dev/coji/articles/natural-japanese-ai-smell-lint)：文長バースト性、段落構造の均質さ、体言止めの欠如、文頭反復の逆転、否定対比の比率という観点を、検出と限界の記述に取り入れた
+- similarmetal 氏の [Qiita 記事「AIは日本語が苦手？トークンとデータで見る言語格差の現実」](https://qiita.com/similarmetal/items/c964b64f79fd1d3ecb75)：日本語の学習データ比率とトークン効率の差を、限界の記述に取り入れた
+- KURIeIGHT 氏の [Qiita 記事「『言語化のきっかけ』を言語化する」](https://qiita.com/KURIeIGHT/items/1d169d1a47cf27ddbc57)：小さな違和感を評価にせず1行で残し、繰り返しから規則や価値観を作る考え方を、文体プロファイルの材料集めに取り入れた
 
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は [docs/research.md](docs/research.md) にまとめている。

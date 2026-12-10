@@ -62,6 +62,12 @@ coji（2026）は natural-japanese の lint を、人間137本・AI 406本のコ
 
 ただし、この校正は natural-japanese のコーパスと閾値によるもので、このリポジトリの検出器を同じ条件で検証したものではありません。
 
+## 日本語のトークンとモデルの偏り
+
+similarmetal（2026）は Webコンテンツの日本語比率が約4%で英語の10分の1以下、日本語は英語より1.5〜3倍のトークンを使う、主要なベンチマークの75%以上が英語向けに設計されている、と整理しています。数字は記事が引くStatistaや論文によるもので、このリポジトリで再検証したものではありません。
+
+日本語の文章を扱うスキルは、このデータ量とトークン効率の差を前提にします。モデルの日本語能力やトークン化の差そのものは、このリポジトリでは測っていません。検出器の閾値は日本語の文章で置いた目安で、英語と同じ精度を保証するものではありません。
+
 ## 評価の設計
 
 評価では絶対評価よりペア比較の方が判断が安定します。左右のランダム化は位置バイアスを避けるためです。版名を伏せたブラインドも同じ目的です。サンプルサイズは評価の前に決め、勝率には信頼区間を付けます。件数が少ないときは点推定だけで決めません。効果量、多重比較、事前登録も同じ理由で必要です。主要な比較は測る前に決め、結果を見てから都合のよい指標を選びません。
@@ -104,6 +110,7 @@ lint と detect は決まった形を拾う特徴抽出器です。意味が保�
 - Grice, H. P. の協調の原理と会話の含意（Stanford Encyclopedia of Philosophy の項目）. https://plato.stanford.edu/entries/grice/
 - 大西夢, AI生成文からみた「自然な日本語」についての研究, 広島大学文学部人文学科 卒業論文（2025年度）. https://home.hiroshima-u.ac.jp/jshira/papers/AI%E7%94%9F%E6%88%90%E6%96%87%E3%81%8B%E3%82%89%E3%81%BF%E3%81%9F%E3%80%8C%E8%87%AA%E7%84%B6%E3%81%AA%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%80%8D%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E3%81%AE%E7%A0%94%E7%A9%B6%EF%BC%88%E5%A4%A7%E8%A5%BF%E5%A4%A2%EF%BC%89.pdf
 - coji, AI臭は語彙よりリズムに出る - 自然な日本語を書くAgent Skillと7モデル×406本の実測, Zenn（2026）. https://zenn.dev/coji/articles/natural-japanese-ai-smell-lint
+- similarmetal, AIは日本語が苦手？トークンとデータで見る言語格差の現実, Qiita（2026）. https://qiita.com/similarmetal/items/c964b64f79fd1d3ecb75
 - Shaib et al., Measuring AI "Slop" in Text, arXiv:2509.19163（要旨）. https://arxiv.org/abs/2509.19163
 - Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, NeurIPS 2023（要旨）. https://arxiv.org/abs/2306.05685
 - Wang et al., Large Language Models are not Fair Evaluators, arXiv:2305.17926（要旨）. https://arxiv.org/abs/2305.17926
