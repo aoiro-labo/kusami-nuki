@@ -422,6 +422,17 @@ class NonCommercialSlopTest(unittest.TestCase):
         self.assertNotIn("絵文字見出し", kinds)
 
 
+class AbstractNounTest(unittest.TestCase):
+    def test_abstract_noun_phrasing_is_flagged(self):
+        text = "購入者かどうかを確認する作りにはなっていない。扱われる余地がある。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("抽象名詞の言い回し", kinds)
+
+    def test_plain_verb_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("購入者かどうかを確認しない。\n")]
+        self.assertNotIn("抽象名詞の言い回し", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
