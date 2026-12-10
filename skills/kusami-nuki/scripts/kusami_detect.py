@@ -173,6 +173,8 @@ def analyze(text: str) -> dict:
         "ました最大連続": max((len(list(g)) for k, g in __import__("itertools").groupby([bool(re.search(r"(ました|でした)。$", x.strip())) for x in sents]) if k), default=0),
         "ます形短文3連続": masu_short_runs,
         "否定形/1000字": round(1000 * len(re.findall(r"ない|ません|ではない|ずに", text)) / max(n_chars, 1), 1),
+        "ではなく回数": len(re.findall(r"ではなく", joined)),
+        "同一文末の最大連続": max((len(list(g)) for k, g in __import__("itertools").groupby([re.search(r"(ます|です|ました|でした|た|だ|である)。$", x.strip()).group(1) if re.search(r"(ます|です|ました|でした|た|だ|である)。$", x.strip()) else "" for x in sents]) if k), default=0),
         "箇条書きの最長項目": longest_item,
         "箇条書きの2文以上の項目": two_sent_items,
         "見出し化した冒頭の長い項目": head_long_items,

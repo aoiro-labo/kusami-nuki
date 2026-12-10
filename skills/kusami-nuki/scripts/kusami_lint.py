@@ -32,6 +32,7 @@ PATTERNS = [
     ("述語のない列挙", re.compile(r"ことと、[^。]*こと。"), "述語のない名詞句の列挙で文を終えていないか"),
     ("未完の文", re.compile(r"(で|が|けど)、$"), "文が途中で切れていないか"),
     ("硬い否定", re.compile(r"問題では(ない|ありません)"), "ふだんの言い方（構わない、よい）にならないか"),
+    ("数の宣言", re.compile(r"(ポイント|要点|理由|特徴|魅力)は[0-9０-９一二三四五六七八九]+つ(です|あります)"), "数を宣言する文は中身とまとめるか削れないか"),
     ("短い主題の読点", None, "短い主題の後の「は、」は間のためだけの読点になっていないか"),  # 特殊処理
 ]
 
@@ -56,12 +57,14 @@ def lint_lines(lines):
             else:
                 for m in pat.finditer(text):
                     findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
-        # 短い主題の「は、」は特殊処理（主題の長さを測る）
-        for m in re.finditer(r"は、", text):
-            start = max(text.rfind("。", 0, m.start()), text.rfind("、", 0, m.start()), text.rfind("「", 0, m.start()), text.rfind("（", 0, m.start()))
-            topic = text[start + 1:m.start()]
-            if 1 <= len(topic) <= 6 and not re.search(r"(も|こそ|しか|さえ)$", topic):
-                findings.append({"line": i, "kind": "短い主題の読点", "match": topic + "は、", "note": "短い主題の後の「は、」は間のためだけの読点になっていないか"})
+        # 短い主題の「は、」「が、」「も、」は特殊処理（主題の長さを測る）
+        body = re.sub(r"^[-*0-9.\s]+", "", text)
+        for m in re.finditer(r"[はがも]、", body):
+            start = max(body.rfind("。", 0, m.start()), body.rfind("、", 0, m.start()), body.rfind("「", 0, m.start()), body.rfind("（", 0, m.start()), body.rfind("：", 0, m.start()))
+            topic = body[start + 1:m.start()]
+            limit = 10 if m.group(0).startswith("も") else 6
+            if 1 <= len(topic) <= limit and not re.search(r"(こそ|しか|さえ|に|へ|と|から|まで|より|て)$", topic):
+                findings.append({"line": i, "kind": "短い主題の読点", "match": topic + m.group(0), "note": "短い主題の後の読点は間のためだけの読点になっていないか"})
         # 読み仮名風の括弧と補足の括弧の混在は行単位でも拾う
         readings = re.findall(r"（[ぁ-んー]{1,12}）", text)
         if readings and re.search(r"（[^（）ぁ-んー][^（）]{0,29}）", text):
