@@ -12,7 +12,7 @@
     "detect_categories": 2
   },
   "docs/limitations.md": {
-    "lint": 23,
+    "lint": 24,
     "detect_categories": 7
   },
   "docs/research.md": {
@@ -44,7 +44,7 @@
     "detect_categories": 10
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 240,
+    "lint": 241,
     "detect_categories": 11
   }
 }
