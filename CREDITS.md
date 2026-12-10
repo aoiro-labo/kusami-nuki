@@ -6,7 +6,7 @@ A/B 画面の着想は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) �
 
 ## 参考元
 
-- [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)：リポジトリ構成と検証の進め方を参考にした。スキル定義を `skills/<name>/SKILL.md` に置く構成、Before → After の例で示す方法、推敲前後を比べて意味の変化を点検する検証（evals）の考え方と、意味保持を最優先にする手順・照合の進め方を取り入れた。A/B 画面の着想も同リポジトリの A/B 比較から。実装と文言は独自。非生物主語・比喩動詞、述語の消失、直訳調の観点も取り込んだ。スロップ語彙の一覧は、yomiyasu の語彙リストを参考に、このリポジトリで扱う語だけへ絞って独自に作った
+- [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)：リポジトリ構成と検証の進め方を参考にした。スキル定義を `skills/<name>/SKILL.md` に置く構成、Before → After の例で示す方法、推敲前後を比べて意味の変化を点検する検証（evals）の考え方と、意味保持を最優先にする手順・照合の進め方を取り入れた。A/B 画面の着想も同リポジトリの A/B 比較から。実装と文言は独自。非生物主語・比喩動詞、述語の消失、直訳調の観点も取り込んだ。スロップ語彙の一覧は、yomiyasu の語彙リストを参考に、このスキルで扱う語だけへ絞って独自に作った
 - [AnIT012/nihongo](https://github.com/AnIT012/nihongo)：推敲の前と後を比べ、数値・否定・確かさ・強さ・程度の言葉が変わった文を見つける考え方を参考にした。意味のズレを機械的に候補にする検査と、本人の確認を挟む運用の参考にしている
 - [coji/natural-japanese](https://github.com/coji/natural-japanese)：読者に応じた編集、専門用語や条件の保持の観点を参考にした
 - [blader/humanizer](https://github.com/blader/humanizer)：「XではなくY」「一行の決めゼリフで締める」など、AIっぽさの兆候の整理を取り入れた
