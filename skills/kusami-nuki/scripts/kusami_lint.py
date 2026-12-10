@@ -69,9 +69,35 @@ def lint_lines(lines):
     return findings
 
 
+def tail_sentences(lines):
+    """見出しの節ごとに、最後の文を返す。末尾文の削除テスト用。"""
+    sections = []
+    title = "（冒頭）"
+    buf = []
+    def flush():
+        text = "".join(buf).strip()
+        sents = [s for s in re.split(r"(?<=[。！？])", text) if s.strip()]
+        if sents:
+            sections.append((title, sents[-1].strip()))
+    for line in lines:
+        if line.startswith("#"):
+            flush()
+            title = line.lstrip("# ").strip()
+            buf = []
+        elif line.strip() and not line.startswith(("-", "|", "```", ">")):
+            buf.append(line.strip())
+    flush()
+    return sections
+
+
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     as_json = "--json" in sys.argv
+    if "--tail" in sys.argv:
+        lines = Path(args[0]).read_text(encoding="utf-8").split("\n")
+        for title, sent in tail_sentences(lines):
+            print(f"[{title}] {sent}")
+        return 0
     if not args:
         print("usage: kusami_lint.py <file> [--json]", file=sys.stderr)
         return 2
