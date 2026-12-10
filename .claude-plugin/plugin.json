@@ -1,6 +1,6 @@
 {
   "name": "kusami-nuki",
-  "version": "2.26.0",
+  "version": "2.26.1",
   "description": "日本語記事の校閲で「AI臭さ・キモさ」を判定する指標と、書き手の声を残す削り方の上限をまとめたスキル",
   "author": { "name": "aoiro" },
   "license": "MIT"
