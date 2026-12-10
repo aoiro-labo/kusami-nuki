@@ -50,4 +50,4 @@ jobs:
       - name: Compile scripts
         env:
           PYTHONUTF8: "1"
-        run: python -m py_compile skills/kusami-nuki/scripts/*.py evals/*.py
+        run: python -m compileall -q skills/kusami-nuki/scripts evals
