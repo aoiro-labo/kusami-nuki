@@ -11,6 +11,10 @@
     "lint": 89,
     "detect_categories": 5
   },
+  "docs/comparison.md": {
+    "lint": 1,
+    "detect_categories": 4
+  },
   "docs/development.md": {
     "lint": 0,
     "detect_categories": 2
