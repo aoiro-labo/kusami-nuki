@@ -2,7 +2,7 @@
 name: kusami-nuki
 description: 日本語の記事・報告・告知文などの校閲で「AI臭さ・キモさ・不要さ」を判定し、書き手のツッコミや本音を残したまま直すためのスキル。記事や文章の校閲・推敲・臭み抜きをはっきり頼まれたときに使う。名前を出さずに文章を書かせる依頼、コード、設定ファイル、コミットメッセージの作成では使わない。文体プロファイルがある場合はそれを優先する。
 license: MIT
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *)
 metadata:
   version: "2.0.0"
 ---
@@ -78,6 +78,7 @@ metadata:
 
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py 対象.txt
+python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py 対象.txt   # 行番号つきの候補が要るとき
 ```
 
 ## キモさの指標：言い回しの型

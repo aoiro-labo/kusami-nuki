@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""kusami_lint.py — 校閲前の候補を、行番号つきで一覧にする。
+
+使い方:
+    python3 kusami_lint.py <file> [--json]
+
+検出スクリプト（kusami_detect.py）が本文全体の数値を出すのに対して、
+こちらは「どの行の、どこが候補か」を出す。判定はしない。候補を文脈で
+読んで直すかどうかを決めるのは、校閲する側の仕事。
+
+本文は「1段落1行、空行は空の行」の形式を前提にする。
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+PATTERNS = [
+    ("もちろん", re.compile(r"もちろん"), "当たり前を持ち出す構成になっていないか"),
+    ("二重否定", re.compile(r"わけでは(ない|ありません)|わけでもない|なくはない|ということではない"), "言い切りの強さが変わらない形に直せるか"),
+    ("未来予告", re.compile(r"まだ知らな|知る由もな|ことになるとは"), "置き場（話の途中か、最後か）"),
+    ("句点の後の括弧", re.compile(r"。[（(]"), "補足は句点の前、ツッコミは行を分ける"),
+    ("地の文の鉤括弧", None, "発話でない「」は概念や隠喩の囲いになっていないか"),  # 特殊処理
+    ("三点リーダー", re.compile(r"…{2,}"), "行単位で間が重なっていないか"),
+    ("誇張語彙", re.compile(r"革命|最強|チート|次元が違う|ヤバ|実質|民主化|取り残さ|ガチで|マジで"), "誇張と意義づけになっていないか"),
+    ("記法(**)", re.compile(r"\*\*"), "平文で反映されない記法は除去"),
+    ("記法(行末\\)", None, "行末のバックスラッシュは除去"),  # 特殊処理
+    ("接続詞で始まる段落", re.compile(r"^(しかし|だが|そして|すると|だから|でも)[、。]"), "場面を飛ばしていないか"),
+]
+
+
+def lint_lines(lines):
+    findings = []
+    for i, line in enumerate(lines, 1):
+        text = line.strip()
+        if not text:
+            continue
+        for name, pat, note in PATTERNS:
+            if name == "地の文の鉤括弧":
+                if text.startswith("「"):
+                    continue
+                for m in re.finditer(r"「[^」]{1,40}」", text):
+                    findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
+            elif name == "記法(行末\\)":
+                if text.endswith("\\"):
+                    findings.append({"line": i, "kind": name, "match": "\\", "note": note})
+            else:
+                for m in pat.finditer(text):
+                    findings.append({"line": i, "kind": name, "match": m.group(0), "note": note})
+        # 読み仮名風の括弧と補足の括弧の混在は行単位でも拾う
+        readings = re.findall(r"（[ぁ-んー]{1,12}）", text)
+        if readings and re.search(r"（[^（）ぁ-んー][^（）]{0,29}）", text):
+            findings.append({"line": i, "kind": "括弧の混在", "match": readings[0], "note": "読み仮名・補足・内心を同じ括弧で済ませていないか"})
+    return findings
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    as_json = "--json" in sys.argv
+    if not args:
+        print("usage: kusami_lint.py <file> [--json]", file=sys.stderr)
+        return 2
+    lines = Path(args[0]).read_text(encoding="utf-8").split("\n")
+    findings = lint_lines(lines)
+    if as_json:
+        print(json.dumps(findings, ensure_ascii=False, indent=2))
+    else:
+        if not findings:
+            print("候補: なし")
+        for f in findings:
+            print(f'{f["line"]}行目 [{f["kind"]}] {f["match"]} — {f["note"]}')
+        print(f"\n候補: {len(findings)}件")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
