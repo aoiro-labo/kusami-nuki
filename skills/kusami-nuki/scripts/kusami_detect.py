@@ -71,6 +71,18 @@ def is_ta_ending(s: str) -> bool:
     return core(s).endswith(("た。", "だった。"))
 
 
+def list_item_ending(body: str) -> str:
+    s = body.strip().rstrip("。！？!?").strip()
+    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+    if re.search(r"(です|ます|でした|ました|ください|ましょう)$", s):
+        return "敬体・依頼"
+    if s.endswith("こと"):
+        return "こと止め"
+    if re.search(r"(する|しない|できる|なる|ある|いる|だ|である|たい|ない|れる|せる|[うくぐすつぬぶむる])$", s):
+        return "述語止め"
+    return "体言止め"
+
+
 def analyze(text: str) -> dict:
     lines = text.split("\n")
     paras = [l.strip() for l in lines if l.strip()]
@@ -200,6 +212,22 @@ def analyze(text: str) -> dict:
             head_long_items += 1
 
     _items = [ln.strip() for ln in text.split("\n") if re.match(r"^\s*[-・*] ", ln)]
+    list_style_mix = 0
+    _block: list[str] = []
+    _in_code = False
+    for ln in lines + [""]:
+        stripped = ln.strip()
+        if stripped.startswith("```"):
+            _in_code = not _in_code
+            stripped = ""
+        m = None if _in_code else re.match(r"^(?:[-*]|\d+[.．])\s+(.*)$", stripped)
+        if m:
+            _block.append(m.group(1))
+        elif stripped or ln == "":
+            _items2 = [x for x in _block if not re.match(r"^[^：:]{1,24}[：:]", x)]
+            if len(_items2) >= 3 and len({list_item_ending(x) for x in _items2}) >= 3:
+                list_style_mix += 1
+            _block = []
     longest_item = max((len(x) for x in _items), default=0)
     two_sent_items = sum(1 for x in _items if x.count("。") >= 2)
     prose_lines = 0
@@ -309,14 +337,17 @@ def analyze(text: str) -> dict:
         "感嘆符": joined.count("！") + joined.count("!"),
         "絵文字": sum(1 for ch in joined if ord(ch) >= 0x1F000 or ch in "🚨🔥✨"),
         "誇張語彙": len(re.findall(r"革命|最強|チート|次元が違う|ヤバ|実質|民主化|取り残さ|ガチで|マジで", joined)),
-        "比喩動詞": len(re.findall(r"静かに壊れ|地味に効|じわじわ効|時間を溶か|時間が溶け|(?:仕様|前提|関係|信頼|秩序|空気|議論|計画|方針|文化|組織|プロセス|データ|コード|システム)が[^。]{0,12}(?:壊れ|崩れ|効く|倒れ)|(?:安全|共通|どちらか)側に倒", joined)),
+        "比喩動詞": len(re.findall(r"静かに壊れ|地味に効|じわじわ効|(?:対策|設定|手順|方法|工夫|これ|それ)が[^。]{0,8}効(?:く|いて|いた)|時間を溶か|時間が溶け|(?:仕様|前提|関係|信頼|秩序|空気|議論|計画|方針|文化|組織|プロセス|データ|コード|システム)が[^。]{0,12}(?:壊れ|崩れ|効く|倒れ)|(?:安全|共通|どちらか)側に倒", joined)),
         "直訳調": len(re.findall(r"することが可能|することができる|という状態にある|という形で|を行うことが|を実施することが", joined)),
         "太字ラベル": len(re.findall(r"^\s*(?:[-*]\s*)?\*\*[^*]+\*\*\s*[:：]", joined, re.MULTILINE)),
+        "留保・免責": len(re.findall(r"公式[^。]{0,16}では(?:ない|なく)|実際の利用経験|(?:利用)?環境によって[^。]{0,20}(?:異なる|変わる)場合|確定した(?:原因|情報|事実)ではなく|考えられる原因である|保証するものではありません|あくまで(?:参考|一例|個人の感想)", joined)),
+        "ハウツーの否定・準備形": len(re.findall(r"はしない|はしません|ておく(?!と)|ておいてください|ておきましょう|ておけば", joined)),
+        "箇条書きの文体混在": list_style_mix,
         "否定と肯定の対比": len(re.findall(r"(?:ない|ません|ではない|ではありません)[。！？]\s*(?:むしろ|逆に|本当は|実は|要は|つまり|ただ|ただし)[^。]{1,60}(?:だ|です|である|します|する)[。！？]", joined)),
         "箇条書き比率%": round(100 * list_ratio, 1),
         "太字/1000字": round(1000 * bold_spans / max(n_chars, 1), 1),
         "カタカナ語/1000字": round(1000 * katakana_runs / max(n_chars, 1), 1),
-        "スロップ語彙": len(re.findall(r"手触り|肌感|温度感|熱量|解像度|腹落ち|本質的|等身大|営み|土台|羅針盤|起爆剤|触媒|虚飾|境地|美学|深淵|宿命|正本", joined)),
+        "スロップ語彙": len(re.findall(r"手触り|肌感|温度感|熱量|解像度|腹落ち|本質的|等身大|営み|土台|羅針盤|起爆剤|触媒|虚飾|境地|美学|深淵|宿命|正本|別物", joined)),
         "文末の同型反復": repeat_runs,
         "行末のコロン": sum(1 for ln in lines if re.search(r"[：:]\s*$", ln)),
         "比喩の見出し": sum(1 for ln in lines if re.match(r"^#{1,6}\s*(?:.{0,10}の(?:正体|壁|入り口|入口|地図|羅針盤|土台|温度|余白|芯|重力|輪郭|静けさ|向こう側|裏側|処方箋|レシピ|設計図)|深淵|羅針盤|処方箋|レシピ|設計図|土台|エンジン|燃料|エッセンス|酵母|触媒)\s*$", ln)),
@@ -368,6 +399,9 @@ THRESHOLDS = {
     "比喩動詞": (">=2 は非生物主語と比喩動詞の候補", lambda v, r: v >= 2),
     "直訳調": (">=2 は直訳調の候補", lambda v, r: v >= 2),
     "太字ラベル": (">=1 は箇条書きのラベルとコロンの候補", lambda v, r: v >= 1),
+    "留保・免責": (">=2 は留保を言い換えて重ねている候補（※やalertへ分けた分は除いて読む）", lambda v, r: v >= 2),
+    "ハウツーの否定・準備形": (">=3 は手順を否定と準備形で重ねている候補", lambda v, r: v >= 3),
+    "箇条書きの文体混在": (">=1 は同じリストで文末の形が3種類以上混ざる候補", lambda v, r: v >= 1),
     "否定と肯定の対比": (">=1 は2文対比の候補", lambda v, r: v >= 1),
     "箇条書き比率%": (">=15% は箇条書きへの寄りの候補", lambda v, r: v >= 15),
     "太字/1000字": (">=10 は太字への寄りの候補", lambda v, r: v >= 10),

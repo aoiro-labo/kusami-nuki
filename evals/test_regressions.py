@@ -433,6 +433,53 @@ class AbstractNounTest(unittest.TestCase):
         self.assertNotIn("抽象名詞の言い回し", kinds)
 
 
+class HowtoSlopTest(unittest.TestCase):
+    def test_stacked_disclaimers_are_flagged(self):
+        text = (
+            "本ガイドは公式の仕様書ではなく、実際の利用経験に基づいてまとめた対策です。"
+            "利用環境によって動作が異なる場合があります。\n"
+        )
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("留保・免責", kinds)
+        self.assertGreaterEqual(detect(text)["留保・免責"], 2)
+
+    def test_disclaimer_in_note_is_not_flagged_by_lint(self):
+        kinds = [f["kind"] for f in lint("※公式の仕様書ではありません。\n")]
+        self.assertNotIn("留保・免責", kinds)
+
+    def test_negative_and_preparatory_howto_is_flagged(self):
+        text = "設定はしない。先に控えを取っておく。確認はしない。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("ハウツーの否定・準備形", kinds)
+        self.assertGreaterEqual(detect(text)["ハウツーの否定・準備形"], 3)
+
+    def test_effect_and_difference_without_content_are_flagged(self):
+        kinds = [f["kind"] for f in lint("この対策が効く。従来とは別物だ。\n")]
+        self.assertIn("比喩動詞", kinds)
+        self.assertIn("スロップ語彙", kinds)
+
+    def test_literal_effect_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("この薬が効く。\n")]
+        self.assertNotIn("比喩動詞", kinds)
+
+    def test_mixed_list_endings_are_flagged(self):
+        text = "- 設定の確認\n- 控えを取ること\n- 再起動してください\n- 結果を見る\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("箇条書きの文体混在", kinds)
+        self.assertEqual(1, detect(text)["箇条書きの文体混在"])
+
+    def test_uniform_list_endings_are_not_flagged(self):
+        text = "- 設定を確認する\n- 控えを取る\n- 結果を見る\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertNotIn("箇条書きの文体混在", kinds)
+
+    def test_prose_fragment_is_flagged_but_heading_is_not(self):
+        kinds = [f["kind"] for f in lint("設定を変更する前に確認する項目\n")]
+        self.assertIn("体言止めの断片", kinds)
+        kinds = [f["kind"] for f in lint("## 設定を変更する前に確認する項目\n")]
+        self.assertNotIn("体言止めの断片", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
