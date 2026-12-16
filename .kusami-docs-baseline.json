@@ -4,15 +4,15 @@
     "detect_categories": 9
   },
   "CREDITS.md": {
-    "lint": 21,
+    "lint": 20,
     "detect_categories": 4
   },
   "docs/article-slop.md": {
-    "lint": 108,
+    "lint": 98,
     "detect_categories": 6
   },
   "docs/comparison.md": {
-    "lint": 1,
+    "lint": 0,
     "detect_categories": 4
   },
   "docs/development.md": {
@@ -20,11 +20,11 @@
     "detect_categories": 2
   },
   "docs/evaluation.md": {
-    "lint": 18,
-    "detect_categories": 5
+    "lint": 7,
+    "detect_categories": 6
   },
   "docs/limitations.md": {
-    "lint": 35,
+    "lint": 26,
     "detect_categories": 8
   },
   "docs/research.md": {
@@ -32,11 +32,11 @@
     "detect_categories": 8
   },
   "docs/style-profile-prompt.md": {
-    "lint": 9,
-    "detect_categories": 5
+    "lint": 7,
+    "detect_categories": 6
   },
   "docs/web-novel-research.md": {
-    "lint": 129,
+    "lint": 90,
     "detect_categories": 10
   },
   "evals/ab/README.md": {
@@ -52,12 +52,12 @@
     "detect_categories": 5
   },
   "evals/README.md": {
-    "lint": 2,
-    "detect_categories": 4
+    "lint": 1,
+    "detect_categories": 5
   },
   "README.md": {
-    "lint": 31,
-    "detect_categories": 11
+    "lint": 28,
+    "detect_categories": 9
   },
   "skills/kusami-nuki/SKILL.md": {
     "lint": 454,

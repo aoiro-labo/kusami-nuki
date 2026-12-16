@@ -1,6 +1,6 @@
 # evals（検証ケース）
 
-スキルの校閲が意図どおりに働くかを確認するための、Before と期待値のセットです。
+校閲のBeforeと、期待値のチェックポイントを置いています。
 
 ## 進め方
 
@@ -26,14 +26,14 @@
 
 ## 回帰テストと境界コーパス
 
-検出スクリプトの誤検出と環境依存は `python3 evals/test_regressions.py` で確認します。セリフの「」を地の文として拾わないこと、引用内の読点を候補にしないこと、近接反復が窓ずれで水増しされないこと、cp932 のコンソールでも落ちないことが検査項目です。日常語・慣用句・セリフ・引用の短い文書は `evals/corpus/` にあります。`BoundaryCorpusTest` がこの4本を検査します。
+誤検出と環境依存は `python3 evals/test_regressions.py` で確認します。検査項目はセリフの「」を地の文として拾わないこと、引用内の読点を候補にしないこと、近接反復が窓ずれで水増しされないこと、cp932のコンソールでも落ちないことです。境界コーパスは `evals/corpus/` の4本で、`BoundaryCorpusTest` が検査します。
 
 ## ドキュメントの自己校閲
 
-点検はコミット前です。README、CHANGELOG、docs、evals/README、SKILL.md に `python3 evals/check_docs.py` を実行します。候補数は `.kusami-docs-baseline.json` と比べ、増えていたら `--strict` の失敗条件です。候補には型の名前への言及も含まれるため、増えた分を読んで言及か使用かを見分けます。使用を直したときと言及として残すときだけ `--update-baseline` で更新します。
+コミット前に、README、CHANGELOG、docs、evals/README、SKILL.mdへ `python3 evals/check_docs.py` を実行します。候補数は `.kusami-docs-baseline.json` と比べ、増えていたら `--strict` の失敗条件です。増えた分を読んで言及か使用かを見分け、使用を直したときと言及として残すときだけ `--update-baseline` で更新します。手順の詳細は[docs/development.md](../docs/development.md)にあります。
 
 `git config core.hooksPath .githooks` を設定すると、pre-commit で `check_docs.py --strict` と `test_regressions.py` が走ります。`check_docs.py` は yomiyasu の lint も見つけてクロスチェックします。GitHub Actions でも同じ検査です。
 
 ## 仕込みケース
 
-case-05〜08 は、検出対象の型を意図的に仕込んだ文章です。仕込んだ項目の一覧は各ケースの expected にあり、校閲後の本文は after、校閲したエージェントの報告は report にあります。数えられる型は検出スクリプトの候補と照合し、小説の未来予告や決め台詞は本文を変えずに確認事項と演出の範囲へ振り分けます。情報を持つ三連や告知文の定型の締めは、消さずに残す判断です。
+case-05〜08は検出対象の型を意図的に仕込んだ文章です。仕込んだ項目は各ケースのexpectedに、校閲後の本文はafter、報告はreportにあります。数えられる型は検出スクリプトの候補と照合し、小説の未来予告や決め台詞は本文を変えずに確認事項へ振り分けます。情報を持つ三連と告知文の定型の締めは残します。
