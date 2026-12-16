@@ -77,7 +77,7 @@ LLM は自分の出力のスロップを大幅に過小評価することが、�
 
 - evals: case-01〜08
 - 仕込み検証: case-05〜08 の候補カテゴリは 7→7、9→6、7→4、5→2
-- 回帰テスト: 95件
+- 回帰テスト: 97件
 - 境界コーパス: 5本（セリフ、括弧内の読点、慣用句、用語の引用、数値と条件）
 - raw corpus: 29本（約34,400字、applied 7本、最長約4,900字）。小説12本、特定のモデル18本、だ・である調15本に偏ります。偏りと候補密度は `evals/corpus/stats.py` で出します
 - ドキュメント点検: README、CREDITS、CHANGELOG、docs、evals の README、SKILL.md に kusami-nuki の lint・detect と yomiyasu の lint をかけ、候補数をベースラインと比較

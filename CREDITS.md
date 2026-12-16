@@ -26,4 +26,6 @@ A/B画面の着想は[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)のA
 - maudie 氏の [AIの言語と人間の言語](https://zenn.dev/maudie/articles/29b0e423423e46)、[AIの日本語は、文法的に間違っている](https://zenn.dev/maudie/articles/93020664b71913)、[AI共通語辞書をつくる](https://zenn.dev/maudie/articles/9206736907b49f)：生成原理の違いから見た癖、文法では測れない部分、条件付き命令文の書き方を、判定と限界の説明に使いました
 - カクヨムの[推奨タグ案内](https://kakuyomu.jp/info/entry/geneai_tag)、アルファポリスの[AI生成作品への対応](https://www.alphapolis.co.jp/topic/important/25)、AIBookCraftの[なろうAIルールまとめ](https://aibookcraft.app/ja/blog/narou-ai)、Textfallの[投稿サイトAI規約まとめ](https://note.com/textfall_app/n/n203365e4be18)：Web小説のAI利用作品の探し方、投稿サイトのAI表示、著作権の注意は[docs/web-novel-research.md](docs/web-novel-research.md)にまとめました
 
+- manju_summoner氏の[X投稿（ClaudeのOutputStyle）](https://x.com/manju_summoner/status/2133237609812156785)：術語の言い直し、意味の広い言葉の使い回し、擬人化、複合語の区切りを、判定の説明に使いました
+
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は[docs/research.md](docs/research.md)にあります。

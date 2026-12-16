@@ -498,6 +498,18 @@ class SectionLandingTest(unittest.TestCase):
         self.assertNotIn("節末の接続定型", kinds)
 
 
+class DefensiveLandingTest(unittest.TestCase):
+    def test_defensive_landings_are_flagged(self):
+        text = "つまり相手側が動いていることと矛盾しません。この結果は先行研究を否定するものではない。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("弁護の着地", kinds)
+        self.assertGreaterEqual(detect(text)["弁護の着地"], 2)
+
+    def test_plain_statement_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("相手側は動いていて、落ちているのはこちらの経路です。\n")]
+        self.assertNotIn("弁護の着地", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
