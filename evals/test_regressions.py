@@ -480,6 +480,24 @@ class HowtoSlopTest(unittest.TestCase):
         self.assertNotIn("体言止めの断片", kinds)
 
 
+class SectionLandingTest(unittest.TestCase):
+    def test_repeated_section_landings_are_flagged(self):
+        text = (
+            "前置きを候補にするのはこの層を見るためです。"
+            "文長を見るのは予測のリズムを測るためです。"
+            "この研究は接続詞を見る根拠になります。"
+            "ただし、すべての文章に一般化できるものではありません。\n"
+        )
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("節末の接続定型", kinds)
+        self.assertIn("留保・免責", kinds)
+        self.assertGreaterEqual(detect(text)["節末の接続定型"], 3)
+
+    def test_plain_statement_is_not_flagged(self):
+        kinds = [f["kind"] for f in lint("文長CVと接続詞を数えます。\n")]
+        self.assertNotIn("節末の接続定型", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
