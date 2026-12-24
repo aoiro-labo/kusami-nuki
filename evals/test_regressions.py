@@ -559,6 +559,20 @@ class PatternBatchTest(unittest.TestCase):
         self.assertIn("仮置きの残り", [f["kind"] for f in lint("宛先は〇〇です。【要確認】\n")])
 
 
+class OpencodeCorpusPatternTest(unittest.TestCase):
+    def test_foreign_script_mixing_is_flagged(self):
+        self.assertIn("他言語の混入", [f["kind"] for f in lint("データ结构を確認しました。주변の値です。\n")])
+        self.assertGreaterEqual(detect("データ结构を確認しました。\n")["他言語の混入"], 1)
+
+    def test_arrow_density_is_measured(self):
+        text = "入力 → 変換 → 出力 → 保存 → 検証 → 完了。" * 3 + "\n"
+        self.assertGreater(detect(text)["矢印/1000字"], 2)
+
+    def test_choice_closing_and_self_evaluation_are_flagged(self):
+        self.assertIn("選択肢提示の締め", [f["kind"] for f in lint("AとB、どれからやる？\n")])
+        self.assertIn("自己評価の冒頭", [f["kind"] for f in lint("良い指摘です。その通りで、完全に甘かったです。\n")])
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):

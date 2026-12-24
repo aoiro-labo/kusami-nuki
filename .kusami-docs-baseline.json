@@ -9,7 +9,7 @@
   },
   "docs/article-slop.md": {
     "lint": 98,
-    "detect_categories": 6
+    "detect_categories": 7
   },
   "docs/comparison.md": {
     "lint": 0,
@@ -28,7 +28,7 @@
     "detect_categories": 8
   },
   "docs/research.md": {
-    "lint": 46,
+    "lint": 47,
     "detect_categories": 8
   },
   "docs/style-profile-prompt.md": {
@@ -37,7 +37,7 @@
   },
   "docs/web-novel-research.md": {
     "lint": 90,
-    "detect_categories": 10
+    "detect_categories": 11
   },
   "evals/ab/README.md": {
     "lint": 11,
@@ -60,7 +60,7 @@
     "detect_categories": 9
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 533,
-    "detect_categories": 25
+    "lint": 541,
+    "detect_categories": 26
   }
 }

@@ -4,7 +4,7 @@ description: 日本語の記事・報告・告知文などの校閲で「AI臭�
 license: MIT
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_corpus.py *)
 metadata:
-  version: "2.44.0"
+  version: "2.45.0"
 ---
 
 # kusami-nuki（臭み抜き）
@@ -127,6 +127,10 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py 対象.txt   # 行番号つ�
 - チャット応答の名残：「ご質問ありがとうございます」「必要なら次に〜します」「おっしゃる通りです」のような、会話の受け答えの言い回しが記事や文書の本文に残る形
 - 判断主体のない言い回し：「〜という見立てです」「問題が潜む」「今や〜欠かせない存在」「多岐にわたる」「〜が求められている」のように、誰の判断か書かずに言い回しで済ませる形。判断した人や根拠を書くか、事実の文に直す
 - 仮置きの残り：「〇〇」「XXX」「[ここに〜]」「【要確認】」のような仮置きの表示が本文に残る形
+- 他言語の混入：日本語の文の途中で中国語・韓国語・英語の語や文字に切り替わる形。簡体字やハングルの単漢字混入も入る。引用や固有名詞でないなら日本語の語に直す
+- 矢印の乱用：因果・手順・変化・対応関係を全部「→」でつなぐ形。文の述語で書ける所は文に戻し、矢印は対応表や遷移の表示に限る
+- 選択肢提示の締め：「どれからやる？」「どうしますか？」と選択肢を並べて相手に選ばせて終える形。次にやることが決まっているなら宣言し、決まっていないなら判断材料を添えて尋ねる
+- 自己評価の冒頭：「良い指摘です」「その通りで、完全に甘かった」のように、相手への迎合や自己反省を報告の冒頭に置く形。中身から書き、謝罪や反省が要る場面では1文に収める
 - 種明かし：「種明かし」「白状します」「この記事も〜で書きました」で、内容の検証を自己言及に置き換えていないか
 - 着地・まとめの定型：「〜という話だ／という話になる」「〜ことにある」「〜わけだ」「〜とされる／〜と見られる」の反復（不確かさ自体は残し、形を変える。例：可能性が高い、観測と一致する）
 - 対比構文の反復：「AではなくB」「〜は別問題」型、「何々と何々は別」という言い回し、二重否定・遠回しな否定（「〜わけではない」）
