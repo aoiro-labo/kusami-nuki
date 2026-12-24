@@ -523,6 +523,12 @@ class ScriptNarrationTest(unittest.TestCase):
         self.assertIn("構成の予告", kinds)
         self.assertGreaterEqual(detect(text)["構成の予告"], 2)
 
+    def test_next_episode_preview_closing_is_flagged(self):
+        text = "次回第3話では数字で検証します。あなたはこの説をどう考えますか。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("次回予告と問いかけの締め", kinds)
+        self.assertGreaterEqual(detect(text)["次回予告と問いかけの締め"], 2)
+
     def test_ambiguous_reading_word_is_flagged(self):
         kinds = [f["kind"] for f in lint("この文書を正本として扱います。\n")]
         self.assertIn("読みで意味が変わる語", kinds)

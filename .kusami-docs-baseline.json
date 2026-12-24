@@ -60,7 +60,7 @@
     "detect_categories": 9
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 500,
-    "detect_categories": 21
+    "lint": 503,
+    "detect_categories": 22
   }
 }
