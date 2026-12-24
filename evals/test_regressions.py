@@ -510,6 +510,18 @@ class DefensiveLandingTest(unittest.TestCase):
         self.assertNotIn("弁護の着地", kinds)
 
 
+class ScriptNarrationTest(unittest.TestCase):
+    def test_stage_directions_are_flagged(self):
+        text = "説明はここまで。それでは見比べてみましょう。ご覧いただきありがとうございました。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("段取り宣言", kinds)
+        self.assertGreaterEqual(detect(text)["段取り宣言"], 2)
+
+    def test_ambiguous_reading_word_is_flagged(self):
+        kinds = [f["kind"] for f in lint("この文書を正本として扱います。\n")]
+        self.assertIn("読みで意味が変わる語", kinds)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
