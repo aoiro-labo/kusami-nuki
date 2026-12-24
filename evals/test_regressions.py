@@ -540,6 +540,25 @@ class ScriptNarrationTest(unittest.TestCase):
         self.assertIn("読みで意味が変わる語", kinds)
 
 
+class PatternBatchTest(unittest.TestCase):
+    def test_filler_and_stock_closing_are_flagged(self):
+        text = "見落とされがちな点です。いかがでしたでしょうか。参考になれば幸いです。\n"
+        self.assertIn("前置フィラーと定型の結び", [f["kind"] for f in lint(text)])
+        self.assertGreaterEqual(detect(text)["前置フィラーと定型の結び"], 2)
+
+    def test_chat_reply_remnant_is_flagged(self):
+        text = "ご質問ありがとうございます。必要なら次に手順を書きます。\n"
+        self.assertIn("チャット応答の名残", [f["kind"] for f in lint(text)])
+
+    def test_subjectless_judgment_is_flagged(self):
+        text = "用途は多岐にわたります。今や欠かせない存在です。対応が求められています。\n"
+        self.assertIn("判断主体のない言い回し", [f["kind"] for f in lint(text)])
+        self.assertGreaterEqual(detect(text)["判断主体のない言い回し"], 2)
+
+    def test_placeholder_is_flagged(self):
+        self.assertIn("仮置きの残り", [f["kind"] for f in lint("宛先は〇〇です。【要確認】\n")])
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
