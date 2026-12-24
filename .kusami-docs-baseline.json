@@ -1,7 +1,7 @@
 {
   "CHANGELOG.md": {
-    "lint": 33,
-    "detect_categories": 13
+    "lint": 37,
+    "detect_categories": 14
   },
   "CREDITS.md": {
     "lint": 20,
@@ -60,7 +60,7 @@
     "detect_categories": 9
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 503,
-    "detect_categories": 22
+    "lint": 510,
+    "detect_categories": 23
   }
 }

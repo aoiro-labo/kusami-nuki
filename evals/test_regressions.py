@@ -529,6 +529,12 @@ class ScriptNarrationTest(unittest.TestCase):
         self.assertIn("次回予告と問いかけの締め", kinds)
         self.assertGreaterEqual(detect(text)["次回予告と問いかけの締め"], 2)
 
+    def test_fact_speculation_boundary_declaration_is_flagged(self):
+        text = "一部に制作者の推察を含みます。ここからは制作者の独自検証です。あくまで制作者の推察です。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("事実と考察の境界の宣言", kinds)
+        self.assertGreaterEqual(detect(text)["事実と考察の境界の宣言"], 2)
+
     def test_ambiguous_reading_word_is_flagged(self):
         kinds = [f["kind"] for f in lint("この文書を正本として扱います。\n")]
         self.assertIn("読みで意味が変わる語", kinds)
