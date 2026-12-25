@@ -27,5 +27,6 @@ A/B画面の着想は[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)のA
 - カクヨムの[推奨タグ案内](https://kakuyomu.jp/info/entry/geneai_tag)、アルファポリスの[AI生成作品への対応](https://www.alphapolis.co.jp/topic/important/25)、AIBookCraftの[なろうAIルールまとめ](https://aibookcraft.app/ja/blog/narou-ai)、Textfallの[投稿サイトAI規約まとめ](https://note.com/textfall_app/n/n203365e4be18)：Web小説のAI利用作品の探し方、投稿サイトのAI表示、著作権の注意は[docs/web-novel-research.md](docs/web-novel-research.md)にまとめました
 
 - manju_summoner氏の[X投稿（ClaudeのOutputStyle）](https://x.com/manju_summoner/status/2133237609812156785)：術語の言い直し、意味の広い言葉の使い回し、擬人化、複合語の区切りを、判定の説明に使いました
+- tetumemo氏の[X投稿（Museのトークン消費の調査）](https://x.com/tetumemo/status/2135888239412347217)：誤認と真犯人の物語、一行ごとの改行、句読点の重複、同意確認の問いかけを、判定の説明に使いました
 
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は[docs/research.md](docs/research.md)にあります。

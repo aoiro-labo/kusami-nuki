@@ -1,10 +1,10 @@
 {
   "CHANGELOG.md": {
-    "lint": 37,
-    "detect_categories": 14
+    "lint": 38,
+    "detect_categories": 15
   },
   "CREDITS.md": {
-    "lint": 20,
+    "lint": 21,
     "detect_categories": 5
   },
   "docs/article-slop.md": {
@@ -60,7 +60,7 @@
     "detect_categories": 9
   },
   "skills/kusami-nuki/SKILL.md": {
-    "lint": 541,
-    "detect_categories": 26
+    "lint": 555,
+    "detect_categories": 27
   }
 }

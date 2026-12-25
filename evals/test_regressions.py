@@ -573,6 +573,22 @@ class OpencodeCorpusPatternTest(unittest.TestCase):
         self.assertIn("自己評価の冒頭", [f["kind"] for f in lint("良い指摘です。その通りで、完全に甘かったです。\n")])
 
 
+class SnsPostPatternTest(unittest.TestCase):
+    def test_misrecognition_story_is_flagged(self):
+        text = "犯人は動画生成だと思い込んでいた。調べたら全然違った。\n"
+        self.assertIn("誤認と真犯人の物語", [f["kind"] for f in lint(text)])
+        self.assertGreaterEqual(detect(text)["誤認と真犯人の物語"], 2)
+
+    def test_doubled_punctuation_is_flagged(self):
+        text = "さすがに焦った、、、\n"
+        self.assertIn("句読点の重複", [f["kind"] for f in lint(text)])
+        self.assertGreaterEqual(detect(text)["句読点の重複"], 1)
+
+    def test_agreement_question_is_flagged(self):
+        text = "最近、消費が激しくないですか？原因を調べました。\n"
+        self.assertIn("読者への問いかけ", [f["kind"] for f in lint(text)])
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
