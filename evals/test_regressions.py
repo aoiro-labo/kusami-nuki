@@ -607,6 +607,12 @@ class SnsHookPatternTest(unittest.TestCase):
         self.assertGreaterEqual(detect(text)["誘導の矢印"], 1)
 
 
+class HookFlowPatternTest(unittest.TestCase):
+    def test_stacked_hook_kinds_are_counted(self):
+        text = '同じ条件、同じ材料、同じ予算。違うのは"中身"だけ。AIは何を選ぶのか。\n↓続きはこちら\n'
+        self.assertGreaterEqual(detect(text)["煽りの型の種類数"], 3)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):

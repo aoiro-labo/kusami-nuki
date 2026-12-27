@@ -279,7 +279,7 @@ def analyze(text: str) -> dict:
     if _run >= 3:
         masu_short_runs += 1
 
-    return {
+    metrics = {
         "段落数": len(paras),
         "文数": n_sents,
         "一文段落の比率%": round(100 * one_sent_paras / max(len(paras), 1), 1),
@@ -374,6 +374,9 @@ def analyze(text: str) -> dict:
         "記法(**)": joined.count("**"),
         "記法(行末\\)": sum(1 for l in lines if l.rstrip().endswith("\\")),
     }
+    hook_kinds = ("対比の決めゼリフ", "煽りの問い", "誘導の矢印", "半角引用符", "誤認と真犯人の物語", "句読点の重複", "選択肢提示の締め", "自己評価の冒頭")
+    metrics["煽りの型の種類数"] = sum(1 for k in hook_kinds if metrics.get(k, 0) >= 1)
+    return metrics
 
 
 # 閾値は、キモさが確認された実例と、通常の小説の実測の比較から置いた目安。
@@ -384,6 +387,7 @@ THRESHOLDS = {
     "た終わり密度/1000字": (">=13 で文末の単調さと合わせて確認", lambda v, r: v >= 13),
     "た最大連続": (">=4 は候補（場面・段落単位で数え直す）", lambda v, r: v >= 4),
     "た3連続以上の箇所": (">=3 は候補", lambda v, r: v >= 3),
+    "煽りの型の種類数": (">=3 は煽りの型が重なる候補", lambda v, r: v >= 3),
     "対比の決めゼリフ": (">=1 は対比の決めゼリフの候補", lambda v, r: v >= 1),
     "半角引用符": (">=1 は半角引用符の候補", lambda v, r: v >= 1),
     "煽りの問い": (">=1 は煽りの問いの候補", lambda v, r: v >= 1),

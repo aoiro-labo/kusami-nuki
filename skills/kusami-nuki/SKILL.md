@@ -4,7 +4,7 @@ description: 日本語の記事・報告・告知文などの校閲で「AI臭�
 license: MIT
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_corpus.py *)
 metadata:
-  version: "2.47.0"
+  version: "2.48.0"
 ---
 
 # kusami-nuki（臭み抜き）
@@ -144,7 +144,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py 対象.txt   # 行番号つ�
 - 決めゼリフ・説教調：事実リストの間に立つ短い断定文、対称形の総括（「守る所は守れず、迷惑だけが〜に行く」類）、指南調（「〜する必要がある」「〜は今のうちだ」）
 - 誇張された意義づけ：「〜そのものを変えていく」「〜したことを意味します」、深そうに聞こえる言い回し（「突き詰めれば、本当に大切なのは〜」）、もったいぶった前振り（「ここが肝心なところです」）、誰もいない相手への反論（「Xだと言うつもりはありませんが」）
 - 煽りの問い：「〜とは一体なんだったのか」「なぜ今〜なのか？」「AIは何を選ぶのか。」のように、答えを出さず次へ引く演出的な問いかけ。見出しでも本文でも、句点で終わる形も入る
-- 対比の決めゼリフ：「同じA、同じB、同じC。違うのはDだけ。」と条件をそろえて差を1つに絞る形。条件の列挙に情報が無いなら、差の中身をそのまま書く
+- 対比の決めゼリフ：「同じA、同じB、同じC。違うのはDだけ。」と条件をそろえて差を1つに絞る形。条件の列挙に情報が無いなら、差の中身をそのまま書く。対比の後に「しかも」で重ね、煽りの問いを置き、宣言で締めて矢印で誘導する流れも同じ型で、段ごとに情報が増えず緊張だけが上がる。煽りの型が短い範囲に3種類以上重なったら、流れごと候補にする
 - 半角引用符：日本語の地の文で語句を半角のダブルクォートで囲む形。鉤括弧に替えるか、囲い自体を外す。コードや英語の引用は残す
 - 誘導の矢印：行頭や行末に「↓」を置いて続きや配布物へ誘導する形。リンクの文言で足りるなら矢印を外す
 - 誤認と真犯人の物語：日常の調査や不具合を「犯人は〜だと思い込んでいた」「調べたら全然違った」「増えていたのは〜」「しかも始めたのは私ではない」と探偵物の筋で語る形。作業や仕組みを「こっそり働いていた」と擬人化する言い回しも重なる。誤認の経緯に情報が無いなら、原因と量をそのまま書く。犯罪や推理が本題の文章では残す

@@ -28,6 +28,6 @@ A/B画面の着想は[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)のA
 
 - manju_summoner氏の[X投稿（ClaudeのOutputStyle）](https://x.com/manju_summoner/status/2133237609812156785)：術語の言い直し、意味の広い言葉の使い回し、擬人化、複合語の区切りを、判定の説明に使いました
 - tetumemo氏の[X投稿（Museのトークン消費の調査）](https://x.com/tetumemo/status/2135888239412347217)：誤認と真犯人の物語、一行ごとの改行、句読点の重複、同意確認の問いかけを、判定の説明に使いました
-- midzsupi氏の[X投稿（AI4体の予想）](https://x.com/midzsupi/status/2136952817483124915)：対比の決めゼリフと半角引用符と煽りの問いと誘導の矢印を判定の説明に使いました
+- midzsupi氏の[X投稿（AI4体の予想）](https://x.com/midzsupi/status/2136952817483124915)：対比の決めゼリフと対比の後の流れと半角引用符と煽りの問いと誘導の矢印を判定の説明に使いました
 
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は[docs/research.md](docs/research.md)にあります。
