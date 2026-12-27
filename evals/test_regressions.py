@@ -589,6 +589,24 @@ class SnsPostPatternTest(unittest.TestCase):
         self.assertIn("読者への問いかけ", [f["kind"] for f in lint(text)])
 
 
+class SnsHookPatternTest(unittest.TestCase):
+    def test_contrast_catchphrase_and_halfwidth_quote_are_flagged(self):
+        text = '同じ条件、同じ材料、同じ予算。違うのは"中身"だけ。\n'
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("対比の決めゼリフ", kinds)
+        self.assertIn("半角引用符", kinds)
+        self.assertGreaterEqual(detect(text)["対比の決めゼリフ"], 1)
+        self.assertGreaterEqual(detect(text)["半角引用符"], 1)
+
+    def test_teaser_question_and_arrow_are_flagged(self):
+        text = "AIは何を選ぶのか。\n↓続きはこちら\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("煽りの問い", kinds)
+        self.assertIn("誘導の矢印", kinds)
+        self.assertGreaterEqual(detect(text)["煽りの問い"], 1)
+        self.assertGreaterEqual(detect(text)["誘導の矢印"], 1)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
