@@ -596,6 +596,9 @@ class SnsHookPatternTest(unittest.TestCase):
         self.assertIn("対比の決めゼリフ", kinds)
         self.assertIn("半角引用符", kinds)
         self.assertGreaterEqual(detect(text)["対比の決めゼリフ"], 1)
+        for variant in ("同じ条件でも、違うのは中身だけ。\n", "条件は同じ。違うのは使い方だけです。\n"):
+            self.assertIn("対比の決めゼリフ", [f["kind"] for f in lint(variant)])
+            self.assertGreaterEqual(detect(variant)["対比の決めゼリフ"], 1)
         self.assertGreaterEqual(detect(text)["半角引用符"], 1)
 
     def test_teaser_question_and_arrow_are_flagged(self):
