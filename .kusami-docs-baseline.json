@@ -1,7 +1,7 @@
 {
   "CHANGELOG.md": {
     "lint": 40,
-    "detect_categories": 15
+    "detect_categories": 14
   },
   "CREDITS.md": {
     "lint": 22,

@@ -30,5 +30,6 @@ A/B画面の着想は[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)のA
 - tetumemo氏の[X投稿（Museのトークン消費の調査）](https://x.com/tetumemo/status/2135888239412347217)：誤認と真犯人の物語、一行ごとの改行、句読点の重複、同意確認の問いかけを、判定の説明に使いました
 - midzsupi氏の[X投稿（AI4体の予想）](https://x.com/midzsupi/status/2136952817483124915)：対比の決めゼリフと対比の後の流れと半角引用符と煽りの問いと誘導の矢印を判定の説明に使いました
 - tackmix9393氏の[YouTube動画（Behind the Maskのデモ検証）](https://www.youtube.com/watch?v=n4-t-HvfSp0)：自問の反復と論点の切り分け宣言と説明調の文末と提示の宣言を判定の説明に使いました
+- AnIT氏の[X投稿（Nihongoの更新）](https://x.com/sincostansinhk/status/2137913049168359440)：AI語彙の比喩名詞を判定の説明に使いました
 
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は[docs/research.md](docs/research.md)にあります。

@@ -630,6 +630,13 @@ class NarrationPatternTest(unittest.TestCase):
         self.assertIn("段取り宣言", [f["kind"] for f in lint(text)])
 
 
+class AiVocabularyTest(unittest.TestCase):
+    def test_metaphor_nouns_are_flagged(self):
+        text = "正本を台帳に登録し、粒度をそろえる。\n"
+        self.assertIn("AI語彙の比喩名詞", [f["kind"] for f in lint(text)])
+        self.assertGreaterEqual(detect(text)["AI語彙の比喩名詞"], 2)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
