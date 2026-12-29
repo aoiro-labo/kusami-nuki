@@ -4,7 +4,7 @@ description: 日本語の記事・報告・告知文などの校閲で「AI臭�
 license: MIT
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_corpus.py *)
 metadata:
-  version: "2.50.0"
+  version: "2.51.0"
 ---
 
 # kusami-nuki（臭み抜き）
@@ -150,6 +150,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py 対象.txt   # 行番号つ�
 - 自問の反復：「〜でしょうか？」「〜んでしょうか？」と問いを置いて自分で答える形が続くもの。答えをそのまま書き、問いは本当に未解決の所に限る
 - 論点の切り分け宣言：「ここで問題にしているのは〜ではありません。〜ということです。」と、扱わない範囲の宣言を繰り返す形。切り分けは1回にまとめ、後は本題の事実を書く
 - 説明調の文末の反復：「〜んです。」「〜わけです。」「〜ということです。」で文を終える形が密度高く続くもの。述語を直接言い切る文と混ぜ、説明の文末は要る所に限る
+- 図解カードの並列：見出しを体言止めにし、2枚のカードに「可能性」のような薄いラベルを付けて並べ、脚注に留保を置く形。カードの中身が結論を言っていないなら、文で書いて根拠と確度を示す
 - 誤認と真犯人の物語：日常の調査や不具合を「犯人は〜だと思い込んでいた」「調べたら全然違った」「増えていたのは〜」「しかも始めたのは私ではない」と探偵物の筋で語る形。作業や仕組みを「こっそり働いていた」と擬人化する言い回しも重なる。誤認の経緯に情報が無いなら、原因と量をそのまま書く。犯罪や推理が本題の文章では残す
 - 一行ごとの改行：SNS投稿で1行ごとに改行し、句点を落とした断片を並べて2〜4行ごとに空行を入れる形。文としてつなげられる所はつなげ、段落は内容のまとまりで分ける。詩・歌詞・実況の改行は媒体の慣習として残す。一文段落の比率と平均段落長も合わせて見る
 - 句読点の重複：読点や句点を2つ以上重ねて間や余韻を作る形。文の切れ目で済むなら1つにし、間が要る所は三点リーダーや改行の置き場で作る
