@@ -616,6 +616,20 @@ class HookFlowPatternTest(unittest.TestCase):
         self.assertGreaterEqual(detect(text)["煽りの型の種類数"], 3)
 
 
+class NarrationPatternTest(unittest.TestCase):
+    def test_self_question_and_scope_declaration_are_flagged(self):
+        text = "本当に当時の音源なんでしょうか？ここで問題にしているのは歌声ではありません。今回の話は作られた時期ではありません。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("自問の反復", kinds)
+        self.assertIn("論点の切り分け宣言", kinds)
+        self.assertGreaterEqual(detect(text)["論点の切り分け宣言"], 2)
+
+    def test_explanatory_endings_and_presentation_are_measured(self):
+        text = "ノイズが入っているんです。音が入っていないわけです。素材が必要だということです。聴いてみましょう。\n" * 3
+        self.assertGreater(detect(text)["説明調の文末/1000字"], 2.5)
+        self.assertIn("段取り宣言", [f["kind"] for f in lint(text)])
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
