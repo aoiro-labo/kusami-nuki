@@ -31,5 +31,6 @@ A/B画面の着想は[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)のA
 - midzsupi氏の[X投稿（AI4体の予想）](https://x.com/midzsupi/status/2136952817483124915)：対比の決めゼリフと対比の後の流れと半角引用符と煽りの問いと誘導の矢印を判定の説明に使いました
 - tackmix9393氏の[YouTube動画（Behind the Maskのデモ検証）](https://www.youtube.com/watch?v=n4-t-HvfSp0)：自問の反復と論点の切り分け宣言と説明調の文末と提示の宣言を判定の説明に使いました
 - AnIT氏の[X投稿（Nihongoの更新）](https://x.com/sincostansinhk/status/2137913049168359440)：AI語彙の比喩名詞を判定の説明に使いました
+- なゆえんじん氏の[X投稿（脱臭スキルの紹介）](https://x.com/nayuengin/status/2138062521848451305)：煽りラベルと記号箇条書きを判定の説明に使いました
 
 学術論文、日本語処理・テキスト平易化の研究、評価方法の参考文献は[docs/research.md](docs/research.md)にあります。

@@ -637,6 +637,16 @@ class AiVocabularyTest(unittest.TestCase):
         self.assertGreaterEqual(detect(text)["AI語彙の比喩名詞"], 2)
 
 
+class SnsIntroTest(unittest.TestCase):
+    def test_hype_label_and_symbol_bullets_are_flagged(self):
+        text = "【有益】新しい道具が出た。何が違うかって？\n◆ 検査する\n◆ 直す\n◆ 取り込む\n"
+        kinds = [f["kind"] for f in lint(text)]
+        self.assertIn("煽りラベル", kinds)
+        self.assertIn("記号箇条書き", kinds)
+        self.assertIn("自問の反復", kinds)
+        self.assertGreaterEqual(detect(text)["記号箇条書き"], 3)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):
