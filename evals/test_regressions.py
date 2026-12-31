@@ -647,6 +647,15 @@ class SnsIntroTest(unittest.TestCase):
         self.assertGreaterEqual(detect(text)["記号箇条書き"], 3)
 
 
+class QiitaSummaryTest(unittest.TestCase):
+    def test_section_ref_copula_and_evasion_are_flagged(self):
+        text = "詳細は§5を見よ。本書は入門書として位置づけられています。重要な役割を果たしています。結論はケースバイケースです。\n"
+        kinds = [f["kind"] for f in lint(text)]
+        for kind in ("節参照記号", "コピュラ回避", "結論回避の定型"):
+            self.assertIn(kind, kinds)
+        self.assertGreaterEqual(detect(text)["コピュラ回避"], 2)
+
+
 class BoundaryCorpusTest(unittest.TestCase):
     def test_clean_corpus_has_no_lint_candidates(self):
         for name in ("natural_dialogue.md", "natural_parentheses.md", "natural_idioms.md", "natural_numbers.md"):

@@ -4,7 +4,7 @@ description: 日本語の記事・報告・告知文などの校閲で「AI臭�
 license: MIT
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(py -3 ${CLAUDE_SKILL_DIR}/scripts/kusami_detect.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_diff.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_corpus.py *)
 metadata:
-  version: "2.53.0"
+  version: "2.54.0"
 ---
 
 # kusami-nuki（臭み抜き）
@@ -150,6 +150,9 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/kusami_lint.py 対象.txt   # 行番号つ�
 - 自問の反復：「〜でしょうか？」「〜んでしょうか？」と問いを置いて自分で答える形が続くもの。答えをそのまま書き、問いは本当に未解決の所に限る
 - 論点の切り分け宣言：「ここで問題にしているのは〜ではありません。〜ということです。」と、扱わない範囲の宣言を繰り返す形。切り分けは1回にまとめ、後は本題の事実を書く
 - 説明調の文末の反復：「〜んです。」「〜わけです。」「〜ということです。」で文を終える形が密度高く続くもの。述語を直接言い切る文と混ぜ、説明の文末は要る所に限る
+- 節参照記号：節を「§5」のような記号と番号で指す形。節の名前を引くか、参照をなくす
+- コピュラ回避：「〜として位置づけられています」「〜の役割を果たしています」と、言い切りを回りくどくする形。「〜です」と書く
+- 結論回避の定型：「ケースバイケース」「一概には言えない」「場合によります」で締めて、判断を示さない形。条件を分けて、どこで結論が変わるかを書く
 - 煽りラベルと記号箇条書き：冒頭に【有益】のような評価ラベルを置き、◆のような記号で項目を並べる紹介文の形。評価は中身の事実で示し、項目は文で書く
 - AI語彙の比喩名詞：棚や枝のような物の名前を比喩で持ち込んで、基準になる文書や一覧や分類を指す語が並ぶもの。指している実体をそのままの言葉で書く。字義どおりの使用は対象にしない
 - 図解カードの並列：見出しを体言止めにし、2枚のカードに「可能性」のような薄いラベルを付けて並べ、脚注に留保を置く形。カードの中身が結論を言っていないなら、文で書いて根拠と確度を示す
